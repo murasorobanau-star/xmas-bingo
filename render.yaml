@@ -3,7 +3,7 @@ services:
   - type: web
     name: xmas-bingo
     runtime: node
-    plan: starter # 無料(free)は15分無操作でスリープするため、当日は starter 推奨
+    plan: free # 無料プランは15分無操作でスリープし、状態も消える。当日は starter に切り替えること
     buildCommand: "true"
     startCommand: node server.js
     healthCheckPath: /
