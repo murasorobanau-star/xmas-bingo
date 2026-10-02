@@ -31,25 +31,24 @@
     </div>
 
     <div id="lobbyBox" class="panel hidden">
-      <h3 style="margin-top:0">① BINGOにならない1人を選ぶ</h3>
-      <p class="muted">この人以外の全員が、指定した回で一斉にBINGOになります。参加者は開始前に自分のスマホで名前を登録してもらってください（カードは開始時に配られます）。</p>
-      <input id="search" type="text" placeholder="名前で検索">
-      <div class="list" id="list" style="margin-top:8px"></div>
-      <div style="display:flex;gap:8px;margin-top:10px">
-        <button class="ghost" id="randBtn">ランダムに選ぶ</button>
-        <div style="flex:1"></div>
-      </div>
-      <p>選択中: <b id="selName">未選択（開始時にランダム）</b></p>
-      <h3>② 何回目で全員BINGOにする？</h3>
-      <input id="atDraw" type="number" min="6" max="30" value="12">
+      <h3 style="margin-top:0">ゲーム設定</h3>
+      <p class="muted">参加者は自分のスマホで名前を登録してもらってください。カードは「ゲーム開始」で配られます。<br>
+      <b>BINGOにならない1人は、開始時にランダムで決まります。</b>それ以外の全員が、下の回までにBINGOになります。</p>
+      <label>全員がBINGOになる回（ゲーム終了の回）</label>
+      <input id="atDraw" type="number" min="8" max="30" value="12">
+      <label style="display:block;margin-top:10px">BINGOのばらけ幅（3 なら 9〜12回目に分かれてBINGO。0 なら全員同時）</label>
+      <input id="spread" type="number" min="0" max="6" value="3">
       <button id="startBtn" class="gold" style="width:100%;margin-top:14px">ゲーム開始 🎄</button>
+      <h3>参加者一覧</h3>
+      <input id="search" type="text" placeholder="名前で検索（重複や悪ふざけの削除用）">
+      <div class="list" id="list" style="margin-top:8px"></div>
     </div>
 
     <div id="playBox" class="hidden">
       <div class="panel secret center">
         <div class="muted">🔒 管理者だけの情報</div>
         BINGOにならない人: <b id="unluckyName"></b><br>
-        全員 <b id="atDrawView"></b> 回目でBINGO
+        全員 <b id="atDrawView"></b> 回目までにBINGO / BINGO済み <b id="bingoN">0</b> 人
       </div>
       <button id="drawBtn">DRAW</button>
       <p class="muted center" id="drawHint">Space / Enter キーでも抽選できます</p>

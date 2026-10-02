@@ -88,12 +88,12 @@ function onDraw(d) {
   Sfx.reveal();
   renderCard(d.n);
   const after = analyze(me.card, new Set(drawn));
-  if (after.bingo) {
+  if (after.bingo && !before.bingo) {
     navigator.vibrate?.([300, 100, 300, 100, 600]);
-    $('#bingoSub').textContent = d.bingo ? `全部で ${d.bingo.count} 人がBINGO!` : '';
+    $('#bingoSub').textContent = `いま ${d.bingo} 人がBINGO！`;
     show('#ovBingo', true); Sfx.bingo(); FX.cannons(120); FX.fireworkShow(7000);
     setTimeout(() => show('#ovBingo', false), 9000);
-  } else if (d.bingo) {
+  } else if (d.final && !after.bingo) {
     setTimeout(() => { show('#ovSad', true); Sfx.sad(); loadMe(); }, 800);
   } else if (after.needCells.length > before.needCells.length) {
     navigator.vibrate?.([200, 100, 200]);

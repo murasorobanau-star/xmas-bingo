@@ -25,12 +25,14 @@ let S = {
   drawn: [],
   unluckyId: null,
   bingoAt: 12,
+  spread: 3,
   unluckyName: null,
 };
 let pos = null; // seq から作る「n が何回目か」
 let drawing = false;
 let busyUntil = 0;
 let reachSet = new Set();
+let bingoSet = new Set();
 const clients = new Set();
 
 function load() {
@@ -39,6 +41,7 @@ function load() {
     S = { ...S, ...saved };
     if (S.seq.length) pos = game.posOf(S.seq);
     reachSet = new Set(reachIds());
+    bingoSet = new Set(bingoPlayers().map((p) => p.id));
     console.log(`状態を復元しました (参加者 ${Object.keys(S.participants).length} 人, phase=${S.phase})`);
   } catch {}
 }
@@ -75,7 +78,7 @@ function snap() {
     count: Object.keys(S.participants).length,
     reach: reachSet.size,
     unluckyName: S.phase === 'finished' ? S.unluckyName : null,
-    bingo: S.phase === 'finished' ? bingoPlayers().length : 0,
+    bingo: bingoSet.size,
   };
 }
 
@@ -104,29 +107,40 @@ class HttpError extends Error {
   }
 }
 
+// 途中参加の人: いまより後の回(〜bingoAt回目)のどこかでBINGOになるカード
 function newPlayerCard() {
-  return game.winCard(S.seq, S.bingoAt);
+  const lo = Math.max(S.drawn.length + 1, S.bingoAt - S.spread);
+  return game.winCard(S.seq, lo > S.bingoAt ? S.bingoAt : game.pickBingoTime(lo, S.bingoAt));
 }
 
-function startGame(unluckyId, bingoAt) {
+function startGame(bingoAt, spread) {
   if (S.phase !== 'lobby') throw new HttpError(409, 'すでに開始しています');
   const ids = Object.keys(S.participants);
   if (!ids.length) throw new HttpError(400, '参加者がいません');
-  if (!unluckyId) unluckyId = ids[game.randInt(ids.length)];
-  if (!S.participants[unluckyId]) throw new HttpError(400, 'BINGOにならない人が見つかりません');
-  bingoAt = Math.min(30, Math.max(6, Math.round(Number(bingoAt) || 12)));
+  bingoAt = Math.min(30, Math.max(8, Math.round(Number(bingoAt) || 12)));
+  spread = Math.min(bingoAt - 6, Math.max(0, Math.round(Number(spread ?? 3))));
 
-  S.seq = game.planSeq(bingoAt);
+  // BINGOにならない1人は、ここでランダムに決める
+  const unluckyId = ids[game.randInt(ids.length)];
+  S.seq = game.planSeq(bingoAt, spread);
   pos = game.posOf(S.seq);
   S.unluckyId = unluckyId;
   S.bingoAt = bingoAt;
+  S.spread = spread;
   S.unluckyName = S.participants[unluckyId].name;
   S.drawn = [];
   S.phase = 'playing';
+  // 最後の回(bingoAt)でBINGOになる人が最低1人いるようにして、その回に必ず全員が揃うようにする
+  let forced = false;
   for (const p of Object.values(S.participants)) {
-    p.card = p.id === unluckyId ? game.unluckyCard(S.seq, bingoAt) : newPlayerCard();
+    if (p.id === unluckyId) p.card = game.unluckyCard(S.seq, bingoAt);
+    else {
+      p.card = game.winCard(S.seq, forced ? game.pickBingoTime(bingoAt - spread, bingoAt) : bingoAt);
+      forced = true;
+    }
   }
   reachSet = new Set();
+  bingoSet = new Set();
   busyUntil = 0;
   save();
   broadcast('snap', snap());
@@ -143,30 +157,36 @@ function draw() {
     S.drawn.push(n);
     drawing = false;
 
-    const before = reachSet;
+    const prevReach = reachSet;
+    const prevBingo = bingoSet;
     reachSet = new Set(reachIds());
-    const newReach = [...reachSet].filter((id) => !before.has(id));
     const winners = bingoPlayers();
+    bingoSet = new Set(winners.map((p) => p.id));
+    const newReach = [...reachSet].filter((id) => !prevReach.has(id));
+    const newBingo = winners.filter((p) => !prevBingo.has(p.id));
+    const final = S.drawn.length >= S.bingoAt;
     const payload = {
       n,
       order: S.drawn.length,
       reach: reachSet.size,
       reachNew: newReach.length,
       reachNames: newReach.slice(0, 6).map((id) => S.participants[id].name),
-      bingo: null,
+      bingoNew: newBingo.length,
+      bingoNames: newBingo.slice(0, 5).map((p) => p.name),
+      bingo: winners.length,
+      final,
     };
-    if (winners.length) {
+    if (final) {
       S.phase = 'finished';
       S.unluckyName = S.participants[S.unluckyId]?.name || null;
-      payload.bingo = { count: winners.length, names: winners.slice(0, 5).map((p) => p.name) };
       payload.unluckyName = S.unluckyName;
       busyUntil = Infinity;
     } else {
-      busyUntil = Date.now() + (newReach.length ? 5000 : 2200) * T;
+      busyUntil = Date.now() + (newBingo.length ? 6000 : newReach.length ? 5000 : 2200) * T;
     }
     save();
     broadcast('draw', payload);
-    if (payload.bingo) broadcast('snap', snap());
+    if (final) broadcast('snap', snap());
   }, DRAW_MS);
 }
 
@@ -178,6 +198,7 @@ function reset(hard) {
   S.unluckyName = null;
   pos = null;
   reachSet = new Set();
+  bingoSet = new Set();
   busyUntil = 0;
   if (hard) S.participants = {};
   else for (const p of Object.values(S.participants)) p.card = null;
@@ -284,12 +305,13 @@ async function handleApi(req, res, url) {
         participants: S.phase === 'lobby' ? list : undefined,
         unlucky: S.unluckyId ? { id: S.unluckyId, name: S.participants[S.unluckyId]?.name || S.unluckyName } : null,
         bingoAt: S.bingoAt,
+        spread: S.spread,
         busyMs: busyUntil === Infinity ? -1 : Math.max(0, busyUntil - Date.now()),
       });
     }
     const body = req.method === 'POST' ? await readBody(req) : {};
     if (route === 'POST /api/admin/start') {
-      startGame(body.unluckyId, body.bingoAt);
+      startGame(body.bingoAt, body.spread);
       return sendJson(res, 200, { ok: true });
     }
     if (route === 'POST /api/admin/draw') {

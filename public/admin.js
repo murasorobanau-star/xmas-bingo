@@ -1,7 +1,7 @@
 'use strict';
 const { letterOf } = BingoCore;
 let pw = sessionStorage.getItem('bingo_admin') || '';
-let state = null, selected = null, busyUntil = 0, listKey = '';
+let state = null, busyUntil = 0, listKey = '';
 const show = (id, on) => $(id).classList.toggle('hidden', !on);
 const adm = (path, body) => api(path, { method: body ? 'POST' : 'GET', body, admin: pw });
 const PHASES = { lobby: '参加受付中', playing: 'ゲーム中', finished: '終了' };
@@ -29,6 +29,7 @@ function render() {
   else {
     $('#unluckyName').textContent = s.unlucky?.name || '-';
     $('#atDrawView').textContent = s.bingoAt;
+    $('#bingoN').textContent = s.bingo;
     $('#hist').innerHTML = s.drawn.slice().reverse().map((n) => `<span class="chip">${letterOf(n)}${n}</span>`).join('');
   }
 }
@@ -36,36 +37,21 @@ function render() {
 function renderList() {
   const q = $('#search').value.trim().toLowerCase();
   const rows = (state.participants || []).filter((p) => p.name.toLowerCase().includes(q));
-  const key = JSON.stringify([rows.map((r) => r.id), selected]);
-  if (key !== listKey) {
-    listKey = key;
-    $('#list').innerHTML = rows.map((p) => `<div class="row ${p.id === selected ? 'sel' : ''}">
-      <input type="radio" name="u" id="r${p.id}" ${p.id === selected ? 'checked' : ''}>
-      <label for="r${p.id}"></label><button class="ghost" data-kick="${p.id}" style="padding:4px 10px;font-size:13px">削除</button></div>`).join('');
-    rows.forEach((p) => {
-      const r = $('#r' + p.id);
-      r.parentElement.querySelector('label').textContent = p.name;
-      r.onchange = () => { selected = p.id; renderList(); };
-    });
-  }
-  const sel = (state.participants || []).find((p) => p.id === selected);
-  if (!sel) selected = null;
-  $('#selName').textContent = sel ? sel.name : '未選択（開始時にランダム）';
+  const key = JSON.stringify(rows.map((r) => r.id));
+  if (key === listKey) return;
+  listKey = key;
+  $('#list').innerHTML = rows.map((p) => `<div class="row"><label></label><button class="ghost" data-kick="${p.id}" style="padding:4px 10px;font-size:13px">削除</button></div>`).join('');
+  $('#list').querySelectorAll('label').forEach((l, i) => (l.textContent = rows[i].name));
 }
 
 $('#list').addEventListener('click', async (e) => {
   const id = e.target.dataset?.kick;
-  if (id && confirm('この参加者を削除しますか？')) { await adm('/api/admin/kick', { id }); if (selected === id) selected = null; poll(); }
+  if (id && confirm('この参加者を削除しますか？')) { await adm('/api/admin/kick', { id }); listKey = ''; poll(); }
 });
 $('#search').oninput = renderList;
-$('#randBtn').onclick = () => {
-  const ps = state.participants || [];
-  if (ps.length) { selected = ps[Math.floor(Math.random() * ps.length)].id; $('#search').value = ''; renderList(); }
-};
 $('#startBtn').onclick = async () => {
-  const sel = (state.participants || []).find((p) => p.id === selected);
-  if (!confirm(`参加者 ${state.count} 人で開始します。\nBINGOにならない人: ${sel ? sel.name : '(ランダム)'}\nよろしいですか？`)) return;
-  try { await adm('/api/admin/start', { unluckyId: selected, bingoAt: +$('#atDraw').value }); } catch (e) { alert(e.message); }
+  if (!confirm(`参加者 ${state.count} 人で開始します。BINGOにならない1人はランダムに決まります。よろしいですか？`)) return;
+  try { await adm('/api/admin/start', { bingoAt: +$('#atDraw').value, spread: +$('#spread').value }); } catch (e) { alert(e.message); }
   poll();
 };
 async function draw() {
@@ -78,8 +64,8 @@ $('#drawBtn').onclick = draw;
 addEventListener('keydown', (e) => {
   if ((e.code === 'Space' || e.code === 'Enter') && !/INPUT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); draw(); }
 });
-$('#resetBtn').onclick = async () => { if (confirm('ゲームを最初からやり直します（参加者は残ります）。よろしいですか？')) { await adm('/api/admin/reset', {}); selected = null; poll(); } };
-$('#hardBtn').onclick = async () => { if (confirm('参加者も含めて全部消します。本当によろしいですか？') && confirm('本当に？ 元に戻せません')) { await adm('/api/admin/reset', { hard: true }); selected = null; poll(); } };
+$('#resetBtn').onclick = async () => { if (confirm('ゲームを最初からやり直します（参加者は残ります）。よろしいですか？')) { await adm('/api/admin/reset', {}); poll(); } };
+$('#hardBtn').onclick = async () => { if (confirm('参加者も含めて全部消します。本当によろしいですか？') && confirm('本当に？ 元に戻せません')) { await adm('/api/admin/reset', { hard: true }); poll(); } };
 $('#loginBtn').onclick = () => { pw = $('#pw').value; sessionStorage.setItem('bingo_admin', pw); $('#loginErr').textContent = ''; poll(); };
 $('#pw').addEventListener('keydown', (e) => e.key === 'Enter' && $('#loginBtn').click());
 

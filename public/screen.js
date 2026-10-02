@@ -49,7 +49,7 @@ function stopRolling() { clearInterval(rolling); rolling = null; $('#bigBall').c
 
 async function bingoShow(d) {
   const my = ++token;
-  $('#bingoSub').textContent = `${d.bingo.count} 人がBINGO！ 🎉`;
+  $('#bingoSub').textContent = `${d.bingo} 人がBINGO！ 🎉`;
   show('#sovBingo', true);
   Sfx.bingo(); FX.cannons(160); FX.fireworkShow(9000, 250);
   await sleep(10000); if (my !== token) return;
@@ -64,6 +64,16 @@ async function bingoShow(d) {
   $('#sadName').textContent = d.unluckyName + ' さん！';
   Sfx.sad();
   FX.confetti(80);
+}
+
+// 途中のBINGO (ゲームはまだ続く)
+async function midBingoShow(d) {
+  const my = ++token;
+  $('#bingoSub').textContent = `${d.bingoNew} 人がBINGO！ （合計 ${d.bingo} 人）`;
+  show('#sovBingo', true);
+  Sfx.bingo(); FX.cannons(70); FX.fireworkShow(3500, 280);
+  await sleep(4500);
+  if (my === token) show('#sovBingo', false);
 }
 
 async function reachShow(d) {
@@ -81,6 +91,7 @@ connect({
     $('#lcount').textContent = s.count;
     $('#sCount').textContent = s.count;
     $('#sReach').textContent = s.reach;
+    $('#sBingo').textContent = s.bingo;
     show('#lobby', s.phase === 'lobby');
     if (!rolling) { drawn = s.drawn.slice(); renderBoard(); setBall(drawn[drawn.length - 1]); }
     if (s.phase === 'finished' && !finished) {
@@ -98,9 +109,11 @@ connect({
     const b = $('#bigBall'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
     $('#label').textContent = `${d.order} 回目`;
     $('#sReach').textContent = d.reach;
+    $('#sBingo').textContent = d.bingo;
     renderBoard(d.n);
     Sfx.reveal();
-    if (d.bingo) { finished = true; setTimeout(() => bingoShow(d), 1800); }
+    if (d.final) { finished = true; setTimeout(() => bingoShow(d), 1800); }
+    else if (d.bingoNew > 0) setTimeout(() => midBingoShow(d), 1800);
     else if (d.reachNew > 0) setTimeout(() => reachShow(d), 1500);
   },
   hardreset() { location.reload(); },

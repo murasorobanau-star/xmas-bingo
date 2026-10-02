@@ -15,19 +15,21 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const pre = await get('/api/me?token=' + tokens[0]);
   assert.strictEqual(pre.card, null, 'カードは開始前に見えない');
 
-  const st = await get('/api/admin/state');
-  const unlucky = st.participants[137];
-  await post('/api/admin/start', { unluckyId: unlucky.id, bingoAt: 12 });
+  await post('/api/admin/start', { bingoAt: 12, spread: 3 });
+  const unlucky = (await get('/api/admin/state')).unlucky; // ランダムに決まる
   const late = (await post('/api/join', { name: 'late' })).token; // 途中参加 → 当然BINGO側
   tokens.push(late);
 
   let last;
+  const progress = [];
   for (let k = 1; k <= 12; k++) {
     for (;;) { const r = await post('/api/admin/draw'); if (!r.error) break; await sleep(50); }
     await sleep(150);
     last = await get('/api/admin/state');
     assert.strictEqual(last.drawn.length, k);
+    progress.push(`${k}:R${last.reach}/B${last.bingo}`);
   }
+  console.log('各回のリーチ/BINGO人数', progress.join(' '));
   assert.strictEqual(last.phase, 'finished');
   const drawn = new Set(last.drawn);
   let bingo = 0, none = [];
