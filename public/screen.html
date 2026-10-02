@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xmas Bingo Screen</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+html,body{height:100%;overflow:hidden;background:#04160f}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:radial-gradient(circle at 30% 0,#14724b,#04160f 75%);overflow:hidden}
+#top{display:flex;justify-content:space-between;align-items:center;padding:24px 60px;height:110px}
+#top .t{font-size:64px;font-weight:900;letter-spacing:.06em;text-shadow:0 4px 20px #000}
+#stats{display:flex;gap:28px;font-size:34px;font-weight:800}
+#stats span b{font-size:52px;color:var(--gold)}
+#main{display:flex;height:850px;padding:0 60px;gap:50px;align-items:center}
+#left{width:640px;text-align:center}
+#bigBall{width:560px;height:560px;border-radius:50%;margin:0 auto;display:grid;place-items:center;color:#222;font-weight:900;background:radial-gradient(circle at 35% 30%,#fff,#e6e6e6 45%,#9a9a9a);box-shadow:0 20px 60px #000a,inset 0 -20px 50px #0003;line-height:.85}
+#bigBall small{display:block;font-size:150px}
+#bigBall b{font-size:300px}
+#bigBall.pop{animation:ballpop .7s cubic-bezier(.2,1.8,.4,1)}
+#bigBall.rolling{filter:blur(1.5px)}
+@keyframes ballpop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+#label{font-size:38px;margin-top:26px;opacity:.85;min-height:50px}
+#recent{display:flex;gap:14px;justify-content:center;margin-top:20px}
+#recent .rb{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:900;color:#222;background:#fff;line-height:1}
+#board{flex:1;display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:70px repeat(15,1fr);gap:8px;align-items:center}
+.brow .l{font-size:54px;font-weight:900;text-align:center}
+.bc{aspect-ratio:1;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.35);font-size:34px;font-weight:800}
+.bc.on{background:var(--red);color:#fff;box-shadow:0 0 18px rgba(255,80,80,.6)}
+.bc.new{animation:newc 1s ease-out 3;background:var(--gold);color:#4a2d00}
+@keyframes newc{50%{transform:scale(1.35)}}
+#lobby{position:absolute;inset:0;z-index:50;background:radial-gradient(circle at 50% 20%,#14724b,#04160f 80%);display:grid;place-items:center;text-align:center}
+#lobby .t{font-size:120px;font-weight:900;text-shadow:0 6px 30px #000}
+#qr{background:#fff;padding:24px;border-radius:24px;display:inline-block;margin:30px 0 10px}
+#url{font-size:44px;font-weight:800;color:var(--gold)}
+#cnt{font-size:64px;font-weight:900;margin-top:20px}
+.sov{position:absolute;inset:0;z-index:60;display:grid;place-items:center;text-align:center}
+.sov .big{font-size:420px;font-weight:900;line-height:.9;color:#fff;text-shadow:0 10px 50px #000}
+.sov .sub{font-size:90px;font-weight:900;margin-top:20px;text-shadow:0 6px 30px #000}
+#sovReach{background:radial-gradient(circle,rgba(255,90,0,.6),rgba(150,0,0,.92));animation:flash .5s infinite alternate}
+#sovReach .big{animation:shake .25s infinite}
+#sovBingo{background:radial-gradient(circle,rgba(255,213,74,.75),rgba(170,0,70,.94))}
+#sovBingo .big{font-size:520px;animation:pulse .7s infinite alternate}
+#sovSad{background:rgba(8,8,40,.95)}
+#sovSad .big{font-size:200px;color:#9fb3ff}
+#soundBtn{position:absolute;right:20px;bottom:14px;z-index:70;font-size:22px;padding:8px 16px;opacity:.7}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="top">
+    <div class="t">🎄 XMAS BINGO 🎄</div>
+    <div id="stats">
+      <span>抽選 <b id="sDrawn">0</b>/75</span>
+      <span>参加者 <b id="sCount">0</b></span>
+      <span>リーチ <b id="sReach">0</b></span>
+    </div>
+  </div>
+  <div id="main">
+    <div id="left">
+      <div id="bigBall"><span>—</span></div>
+      <div id="label"></div>
+      <div id="recent"></div>
+    </div>
+    <div id="board"></div>
+  </div>
+
+  <div id="lobby">
+    <div>
+      <div class="t">MERRY CHRISTMAS<br>BINGO</div>
+      <div id="qr"></div>
+      <div id="url"></div>
+      <div id="cnt">参加者 <span id="lcount">0</span> 人</div>
+    </div>
+  </div>
+
+  <div id="sovReach" class="sov hidden"><div><div class="big">REACH!</div><div class="sub" id="reachSub"></div></div></div>
+  <div id="sovBingo" class="sov hidden"><div><div class="big">BINGO!</div><div class="sub" id="bingoSub"></div></div></div>
+  <div id="sovSad" class="sov hidden"><div><div class="sub" id="sadSub"></div><div class="big" id="sadName"></div></div></div>
+  <button id="soundBtn" class="ghost">🔊 クリックで音をON</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="/bingo-core.js"></script>
+<script src="/common.js"></script>
+<script src="/screen.js"></script>
+</body>
+</html>

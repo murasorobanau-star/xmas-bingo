@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xmas Bingo</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="title">🎄 XMAS BINGO 🎄</div>
+
+  <section id="join" class="panel hidden" style="margin-top:20px">
+    <p class="center">お名前を入力して参加してね<br><span class="muted">Enter your name to join</span></p>
+    <input id="name" type="text" maxlength="24" placeholder="Name / お名前" autocomplete="off">
+    <p id="joinErr" class="muted" style="color:#ffb4b4"></p>
+    <button id="joinBtn" style="width:100%;margin-top:8px">参加する / Join</button>
+  </section>
+
+  <section id="wait" class="panel center hidden" style="margin-top:20px">
+    <div style="font-size:64px">🎁</div>
+    <h2>ゲーム開始までお待ちください</h2>
+    <p class="muted">Please wait for the game to start</p>
+    <p>参加者 <b id="waitCount">0</b> 人</p>
+    <p class="muted" id="hello"></p>
+  </section>
+
+  <section id="game" class="hidden" style="margin-top:12px">
+    <div class="panel center" style="padding:10px">
+      <div class="ball" id="ball"><span class="muted">—</span></div>
+      <div class="muted" id="status" style="margin-top:8px"></div>
+      <div id="needs" style="font-weight:800;color:var(--gold);min-height:24px"></div>
+    </div>
+    <div class="card" id="card"></div>
+    <div class="panel" style="margin-top:12px">
+      <div class="muted center" style="margin-bottom:6px">出た数字 <span id="drawnCount">0</span> / 75</div>
+      <div class="chips" id="history"></div>
+    </div>
+    <p class="muted center" id="me"></p>
+  </section>
+</div>
+
+<div id="ovReach" class="ov ov-reach hidden"><div><div class="big" id="reachText">REACH!</div><div class="sub" id="reachSub"></div></div></div>
+<div id="ovBingo" class="ov ov-bingo hidden"><div><div class="big">BINGO!</div><div class="sub">🎉 おめでとう！ 🎉</div><div class="sub" id="bingoSub"></div></div></div>
+<div id="ovSad" class="ov ov-sad hidden"><div><div class="big">😢</div><div class="sub">みんなBINGO！なのに…<br>あなただけBINGOになれませんでした</div><div class="muted" style="margin-top:20px">タップで閉じる</div></div></div>
+
+<script src="/bingo-core.js"></script>
+<script src="/common.js"></script>
+<script src="/player.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+:root{--red:#d62839;--green:#0b5d3b;--dark:#06231a;--gold:#ffd54a;--cream:#fff8e7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 0,#14724b,var(--dark) 70%) fixed;color:var(--cream);font-family:-apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+h1,h2{margin:0}
+.wrap{max-width:480px;margin:0 auto;padding:16px}
+.panel{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:16px;margin-bottom:12px}
+input,button{font:inherit}
+input[type=text],input[type=password],input[type=number]{width:100%;padding:14px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:18px}
+button{cursor:pointer;border:0;border-radius:14px;padding:14px 18px;font-weight:700;font-size:17px;background:var(--red);color:#fff}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.ghost{background:rgba(255,255,255,.14)}
+button.gold{background:var(--gold);color:#4a2d00}
+.center{text-align:center}
+.muted{opacity:.7;font-size:14px}
+.title{font-size:30px;font-weight:900;text-align:center;letter-spacing:.04em;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.hidden{display:none!important}
+
+/* ===== 参加者のカード ===== */
+.card{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:rgba(0,0,0,.35);padding:8px;border-radius:16px}
+.card .h{display:grid;place-items:center;height:34px;border-radius:8px;font-weight:900;font-size:20px;color:#fff}
+.card .h:nth-child(1){background:#e53935}.card .h:nth-child(2){background:#fb8c00}.card .h:nth-child(3){background:#43a047}.card .h:nth-child(4){background:#1e88e5}.card .h:nth-child(5){background:#8e24aa}
+.cell{position:relative;aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--cream);color:#222;font-size:clamp(20px,7vw,30px);font-weight:800}
+.cell.hit{background:var(--red);color:#fff}
+.cell.hit::after{content:"";position:absolute;inset:4px;border-radius:50%;border:3px solid rgba(255,255,255,.55)}
+.cell.free{font-size:14px;background:var(--gold);color:#4a2d00}
+.cell.stamp{animation:stamp .5s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{0%{transform:scale(2.2);opacity:0}100%{transform:scale(1);opacity:1}}
+.cell.need{animation:need .8s ease-in-out infinite;outline:4px solid var(--gold);z-index:1}
+@keyframes need{50%{box-shadow:0 0 22px 8px rgba(255,213,74,.9);transform:scale(1.08)}}
+.ball{width:120px;height:120px;border-radius:50%;margin:0 auto;display:grid;place-items:center;font-weight:900;background:radial-gradient(circle at 35% 30%,#fff,#ddd 40%,#999);color:#222;box-shadow:0 8px 24px rgba(0,0,0,.5);text-align:center;line-height:1}
+.ball small{display:block;font-size:20px}.ball b{font-size:52px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.16);font-weight:700}
+
+/* ===== 全画面の演出 ===== */
+.ov{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;text-align:center;padding:24px}
+.ov .big{font-weight:900;line-height:1;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.ov-reach{background:radial-gradient(circle,rgba(255,80,0,.55),rgba(160,0,0,.85));animation:flash .5s infinite alternate}
+.ov-reach .big{font-size:22vw;color:#fff;animation:shake .25s infinite}
+.ov-bingo{background:radial-gradient(circle,rgba(255,213,74,.7),rgba(180,0,60,.9))}
+.ov-bingo .big{font-size:24vw;color:#fff;animation:pulse .7s infinite alternate}
+.ov-sad{background:rgba(10,10,40,.92)}
+.ov-sad .big{font-size:12vw;color:#9fb3ff}
+@keyframes flash{to{filter:brightness(1.4)}}
+@keyframes shake{25%{transform:translate(-6px,4px) rotate(-2deg)}75%{transform:translate(6px,-4px) rotate(2deg)}}
+@keyframes pulse{to{transform:scale(1.1)}}
+.ov .sub{font-size:max(22px,4.5vw);margin-top:14px;font-weight:800}

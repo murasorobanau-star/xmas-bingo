@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bingo Admin</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+.wrap{max-width:720px}
+#drawBtn{width:100%;font-size:44px;padding:36px;background:var(--red)}
+.list{max-height:320px;overflow:auto;border-radius:10px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.1)}
+.row.sel{background:rgba(255,213,74,.25)}
+.row label{flex:1;cursor:pointer}
+.secret{border:2px dashed var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>🎛 ビンゴ管理画面</h2>
+
+  <section id="login" class="panel hidden">
+    <input id="pw" type="password" placeholder="管理者パスワード">
+    <p id="loginErr" class="muted" style="color:#ffb4b4"></p>
+    <button id="loginBtn" style="width:100%">ログイン</button>
+  </section>
+
+  <section id="main" class="hidden">
+    <div class="panel">
+      フェーズ: <b id="phase"></b> ／ 参加者 <b id="count">0</b> 人 ／ 抽選 <b id="drawnN">0</b> 回 ／ リーチ <b id="reach">0</b> 人
+    </div>
+
+    <div id="lobbyBox" class="panel hidden">
+      <h3 style="margin-top:0">① BINGOにならない1人を選ぶ</h3>
+      <p class="muted">この人以外の全員が、指定した回で一斉にBINGOになります。参加者は開始前に自分のスマホで名前を登録してもらってください（カードは開始時に配られます）。</p>
+      <input id="search" type="text" placeholder="名前で検索">
+      <div class="list" id="list" style="margin-top:8px"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="ghost" id="randBtn">ランダムに選ぶ</button>
+        <div style="flex:1"></div>
+      </div>
+      <p>選択中: <b id="selName">未選択（開始時にランダム）</b></p>
+      <h3>② 何回目で全員BINGOにする？</h3>
+      <input id="atDraw" type="number" min="6" max="30" value="12">
+      <button id="startBtn" class="gold" style="width:100%;margin-top:14px">ゲーム開始 🎄</button>
+    </div>
+
+    <div id="playBox" class="hidden">
+      <div class="panel secret center">
+        <div class="muted">🔒 管理者だけの情報</div>
+        BINGOにならない人: <b id="unluckyName"></b><br>
+        全員 <b id="atDrawView"></b> 回目でBINGO
+      </div>
+      <button id="drawBtn">DRAW</button>
+      <p class="muted center" id="drawHint">Space / Enter キーでも抽選できます</p>
+      <div class="panel center">
+        <div class="muted">これまでに出た数字</div>
+        <div class="chips" id="hist" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:12px">
+      <button class="ghost" id="resetBtn">最初からやり直す（参加者は残す）</button>
+      <button class="ghost" id="hardBtn">全部消す（参加者も削除）</button>
+    </div>
+  </section>
+</div>
+<script src="/bingo-core.js"></script>
+<script src="/common.js"></script>
+<script src="/admin.js"></script>
+</body>
+</html>
