@@ -1,0 +1,12 @@
+# Render の Blueprint。リポジトリを連携すると、この設定でサービスが作られます
+services:
+  - type: web
+    name: xmas-bingo
+    runtime: node
+    plan: starter # 無料(free)は15分無操作でスリープするため、当日は starter 推奨
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false # デプロイ時に自分で入力する(リポジトリには書かない)
