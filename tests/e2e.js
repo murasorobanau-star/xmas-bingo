@@ -15,8 +15,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const pre = await get('/api/me?token=' + tokens[0]);
   assert.strictEqual(pre.card, null, 'カードは開始前に見えない');
 
-  await post('/api/admin/start', { bingoAt: 12, spread: 3 });
+  await post('/api/admin/start', { bingoAt: 12, spread: 3, unluckyCount: 5 });
   const unlucky = (await get('/api/admin/state')).unlucky; // ランダムに決まる
+  assert.strictEqual(unlucky.length, 5);
   const late = (await post('/api/join', { name: 'late' })).token; // 途中参加 → 当然BINGO側
   tokens.push(late);
 
@@ -37,7 +38,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const me = await get('/api/me?token=' + t);
     core.analyze(me.card, drawn).bingo ? bingo++ : none.push(me.name);
   }
-  console.log(`全${tokens.length}人中 BINGO ${bingo}人 / BINGOでない人: ${none.join(',')} / 公表される名前: ${last.unluckyName}`);
-  assert.deepStrictEqual(none, [unlucky.name]);
+  console.log(`全${tokens.length}人中 BINGO ${bingo}人 / BINGOでない人: ${none.join(',')} / 公表される名前: ${last.unluckyNames}`);
+  assert.deepStrictEqual(none.sort(), unlucky.map((u) => u.name).sort());
   console.log('E2E OK');
 })().catch((e) => { console.error(e); process.exit(1); });

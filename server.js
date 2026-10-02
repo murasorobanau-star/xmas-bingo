@@ -23,10 +23,10 @@ let S = {
   participants: {}, // id -> {id, token, name, card|null, joinedAt}
   seq: [], // 抽選順(秘密)。クライアントには絶対に送らない
   drawn: [],
-  unluckyId: null,
+  unluckyIds: [],
   bingoAt: 12,
   spread: 3,
-  unluckyName: null,
+  unluckyNames: [],
 };
 let pos = null; // seq から作る「n が何回目か」
 let drawing = false;
@@ -77,7 +77,7 @@ function snap() {
     drawing,
     count: Object.keys(S.participants).length,
     reach: reachSet.size,
-    unluckyName: S.phase === 'finished' ? S.unluckyName : null,
+    unluckyNames: S.phase === 'finished' ? S.unluckyNames : [],
     bingo: bingoSet.size,
   };
 }
@@ -113,27 +113,29 @@ function newPlayerCard() {
   return game.winCard(S.seq, lo > S.bingoAt ? S.bingoAt : game.pickBingoTime(lo, S.bingoAt));
 }
 
-function startGame(bingoAt, spread) {
+function startGame(bingoAt, spread, unluckyCount) {
   if (S.phase !== 'lobby') throw new HttpError(409, 'すでに開始しています');
   const ids = Object.keys(S.participants);
   if (!ids.length) throw new HttpError(400, '参加者がいません');
   bingoAt = Math.min(30, Math.max(8, Math.round(Number(bingoAt) || 12)));
   spread = Math.min(bingoAt - 6, Math.max(0, Math.round(Number(spread ?? 3))));
+  // BINGOになる人が最低1人は必要
+  unluckyCount = Math.min(ids.length - 1, Math.max(0, Math.round(Number(unluckyCount ?? 1))));
 
-  // BINGOにならない1人は、ここでランダムに決める
-  const unluckyId = ids[game.randInt(ids.length)];
+  // BINGOにならない人は、ここでランダムに決める
+  const unlucky = new Set(game.shuffle(ids.slice()).slice(0, unluckyCount));
   S.seq = game.planSeq(bingoAt, spread);
   pos = game.posOf(S.seq);
-  S.unluckyId = unluckyId;
+  S.unluckyIds = [...unlucky];
+  S.unluckyNames = S.unluckyIds.map((id) => S.participants[id].name);
   S.bingoAt = bingoAt;
   S.spread = spread;
-  S.unluckyName = S.participants[unluckyId].name;
   S.drawn = [];
   S.phase = 'playing';
   // 最後の回(bingoAt)でBINGOになる人が最低1人いるようにして、その回に必ず全員が揃うようにする
   let forced = false;
   for (const p of Object.values(S.participants)) {
-    if (p.id === unluckyId) p.card = game.unluckyCard(S.seq, bingoAt);
+    if (unlucky.has(p.id)) p.card = game.unluckyCard(S.seq, bingoAt);
     else {
       p.card = game.winCard(S.seq, forced ? game.pickBingoTime(bingoAt - spread, bingoAt) : bingoAt);
       forced = true;
@@ -178,8 +180,7 @@ function draw() {
     };
     if (final) {
       S.phase = 'finished';
-      S.unluckyName = S.participants[S.unluckyId]?.name || null;
-      payload.unluckyName = S.unluckyName;
+      payload.unluckyNames = S.unluckyNames;
       busyUntil = Infinity;
     } else {
       busyUntil = Date.now() + (newBingo.length ? 6000 : newReach.length ? 5000 : 2200) * T;
@@ -194,8 +195,8 @@ function reset(hard) {
   S.phase = 'lobby';
   S.seq = [];
   S.drawn = [];
-  S.unluckyId = null;
-  S.unluckyName = null;
+  S.unluckyIds = [];
+  S.unluckyNames = [];
   pos = null;
   reachSet = new Set();
   bingoSet = new Set();
@@ -290,7 +291,7 @@ async function handleApi(req, res, url) {
   if (route === 'GET /api/me') {
     const p = findByToken(url.searchParams.get('token'));
     if (!p) throw new HttpError(404, 'not found');
-    return sendJson(res, 200, { name: p.name, card: p.card, isUnlucky: p.id === S.unluckyId && S.phase === 'finished' });
+    return sendJson(res, 200, { name: p.name, card: p.card, isUnlucky: S.unluckyIds.includes(p.id) && S.phase === 'finished' });
   }
 
   if (url.pathname.startsWith('/api/admin/')) {
@@ -303,7 +304,7 @@ async function handleApi(req, res, url) {
       return sendJson(res, 200, {
         ...snap(),
         participants: S.phase === 'lobby' ? list : undefined,
-        unlucky: S.unluckyId ? { id: S.unluckyId, name: S.participants[S.unluckyId]?.name || S.unluckyName } : null,
+        unlucky: S.unluckyIds.map((id) => ({ id, name: S.participants[id]?.name })),
         bingoAt: S.bingoAt,
         spread: S.spread,
         busyMs: busyUntil === Infinity ? -1 : Math.max(0, busyUntil - Date.now()),
@@ -311,7 +312,7 @@ async function handleApi(req, res, url) {
     }
     const body = req.method === 'POST' ? await readBody(req) : {};
     if (route === 'POST /api/admin/start') {
-      startGame(body.bingoAt, body.spread);
+      startGame(body.bingoAt, body.spread, body.unluckyCount);
       return sendJson(res, 200, { ok: true });
     }
     if (route === 'POST /api/admin/draw') {

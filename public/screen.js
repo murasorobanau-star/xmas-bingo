@@ -55,13 +55,18 @@ async function bingoShow(d) {
   await sleep(10000); if (my !== token) return;
   show('#sovBingo', false);
   // 1人だけBINGOになれなかった人の発表
-  $('#sadSub').textContent = 'でも…ただ1人だけ\nBINGOになれなかったのは…';
+  const names = d.unluckyNames;
+  if (!names.length) return; // 全員BINGOならそのままお祝い
+  $('#sadSub').textContent = `でも…${names.length === 1 ? 'ただ1人' : names.length + '人'}だけ\nBINGOになれなかったのは…`;
   $('#sadSub').style.whiteSpace = 'pre-line';
   $('#sadName').textContent = '';
   show('#sovSad', true);
   for (let i = 0; i < 12; i++) { Sfx.tick(); await sleep(250); }
   if (my !== token) return;
-  $('#sadName').textContent = d.unluckyName + ' さん！';
+  const nm = $('#sadName');
+  nm.style.fontSize = (names.length <= 1 ? 200 : names.length <= 3 ? 120 : names.length <= 8 ? 70 : 44) + 'px';
+  nm.style.lineHeight = '1.25';
+  nm.textContent = names.map((n) => n + ' さん').join('　');
   Sfx.sad();
   FX.confetti(80);
 }

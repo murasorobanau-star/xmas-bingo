@@ -33,7 +33,10 @@
     <div id="lobbyBox" class="panel hidden">
       <h3 style="margin-top:0">ゲーム設定</h3>
       <p class="muted">参加者は自分のスマホで名前を登録してもらってください。カードは「ゲーム開始」で配られます。<br>
-      <b>BINGOにならない1人は、開始時にランダムで決まります。</b>それ以外の全員が、下の回までにBINGOになります。</p>
+      <b>BINGOにならない人は、開始時に参加者からランダムで決まります。</b>それ以外の全員が、下の回までにBINGOになります。</p>
+      <label>BINGOにならない人数</label>
+      <input id="unluckyCount" type="number" min="0" max="50" value="1">
+      <p class="muted" style="margin:4px 0 10px">0 なら全員BINGO。参加者数より少なく自動調整されます。</p>
       <label>全員がBINGOになる回（ゲーム終了の回）</label>
       <input id="atDraw" type="number" min="8" max="30" value="12">
       <label style="display:block;margin-top:10px">BINGOのばらけ幅（3 なら 9〜12回目に分かれてBINGO。0 なら全員同時）</label>
@@ -47,7 +50,7 @@
     <div id="playBox" class="hidden">
       <div class="panel secret center">
         <div class="muted">🔒 管理者だけの情報</div>
-        BINGOにならない人: <b id="unluckyName"></b><br>
+        BINGOにならない人（<b id="unluckyN">0</b>人）: <b id="unluckyName"></b><br>
         全員 <b id="atDrawView"></b> 回目までにBINGO / BINGO済み <b id="bingoN">0</b> 人
       </div>
       <button id="drawBtn">DRAW</button>

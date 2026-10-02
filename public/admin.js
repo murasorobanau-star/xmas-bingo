@@ -27,7 +27,8 @@ function render() {
   show('#playBox', s.phase !== 'lobby');
   if (s.phase === 'lobby') renderList();
   else {
-    $('#unluckyName').textContent = s.unlucky?.name || '-';
+    $('#unluckyName').textContent = s.unlucky.map((u) => u.name).join('、') || 'なし';
+    $('#unluckyN').textContent = s.unlucky.length;
     $('#atDrawView').textContent = s.bingoAt;
     $('#bingoN').textContent = s.bingo;
     $('#hist').innerHTML = s.drawn.slice().reverse().map((n) => `<span class="chip">${letterOf(n)}${n}</span>`).join('');
@@ -50,8 +51,8 @@ $('#list').addEventListener('click', async (e) => {
 });
 $('#search').oninput = renderList;
 $('#startBtn').onclick = async () => {
-  if (!confirm(`参加者 ${state.count} 人で開始します。BINGOにならない1人はランダムに決まります。よろしいですか？`)) return;
-  try { await adm('/api/admin/start', { bingoAt: +$('#atDraw').value, spread: +$('#spread').value }); } catch (e) { alert(e.message); }
+  if (!confirm(`参加者 ${state.count} 人で開始します。BINGOにならない人（${$('#unluckyCount').value}人）はランダムに決まります。よろしいですか？`)) return;
+  try { await adm('/api/admin/start', { bingoAt: +$('#atDraw').value, spread: +$('#spread').value, unluckyCount: +$('#unluckyCount').value }); } catch (e) { alert(e.message); }
   poll();
 };
 async function draw() {
