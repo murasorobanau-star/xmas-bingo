@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Xmas Bingo Demo</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a1712;color:#fff8e7;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+.box{position:absolute;overflow:hidden;border-radius:14px;box-shadow:0 0 0 3px rgba(255,255,255,.12),0 10px 30px #000a;background:#000}
+.box iframe{border:0;transform-origin:0 0;display:block}
+.badge{position:absolute;z-index:5;left:10px;bottom:10px;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.65);font-weight:800;font-size:18px}
+#head{position:absolute;left:24px;right:24px;top:12px;height:46px;display:flex;justify-content:space-between;align-items:center}
+#head .t{font-size:30px;font-weight:900}
+#head .s{font-size:19px;opacity:.75}
+#screenBox{left:24px;top:70px;width:1152px;height:648px}
+#screenBox iframe{width:1920px;height:1080px;transform:scale(.6)}
+#adminBox{left:24px;top:736px;width:471px;height:322px}
+#adminBox iframe{width:760px;height:520px;transform:scale(.62)}
+#cap{position:absolute;left:515px;top:736px;width:661px;height:322px;box-sizing:border-box;padding:26px 30px;border-radius:14px;background:linear-gradient(135deg,#7a1020,#3a0a14);box-shadow:0 0 0 3px rgba(255,255,255,.12);display:flex;flex-direction:column;justify-content:center}
+#capStep{font-size:22px;font-weight:800;color:#ffd54a;margin-bottom:10px}
+#capText{font-size:38px;font-weight:900;line-height:1.35}
+#capNote{font-size:21px;opacity:.85;margin-top:12px;line-height:1.4}
+.phone{top:70px;width:332px;height:717px;border-radius:30px}
+.phone iframe{width:390px;height:844px;transform:scale(.85)}
+#phoneA{left:1206px}
+#phoneB{left:1564px}
+.plabel{position:absolute;top:798px;width:332px;text-align:center;font-size:21px;font-weight:800;line-height:1.4;white-space:pre-line}
+#labelA{left:1206px}
+#labelB{left:1564px}
+#waitB{position:absolute;inset:0;z-index:4;display:grid;place-items:center;text-align:center;background:radial-gradient(circle at 50% 0,#14724b,#06231a 70%);font-size:24px;font-weight:800;line-height:1.6;padding:20px}
+#legend{position:absolute;left:1206px;top:900px;width:690px;font-size:19px;line-height:1.6;opacity:.8}
+#rec{position:fixed;inset:0;z-index:99;border:0;background:#0a1712;color:#fff;font-size:40px;font-weight:900;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="head">
+  <div class="t">🎄 Xmas Bingo デモ</div>
+  <div class="s">実際のアプリを動かして録画（300人が参加している想定）</div>
+</div>
+
+<div class="box" id="screenBox"><div class="badge">スクリーン（プロジェクター）</div><iframe id="fScreen" src="/screen"></iframe></div>
+<div class="box" id="adminBox"><div class="badge">管理者画面</div><iframe id="fAdmin" src="/admin"></iframe></div>
+<div id="cap"><div id="capStep"></div><div id="capText"></div><div id="capNote"></div></div>
+
+<div class="box phone" id="phoneA"><iframe id="fPhoneA" src="/"></iframe></div>
+<div class="box phone" id="phoneB"><div id="waitB">BINGOにならない人は<br>ゲーム開始時に<br>ランダムで決まります</div><iframe id="fPhoneB" src="about:blank"></iframe></div>
+<div class="plabel" id="labelA">参加者A のスマホ</div>
+<div class="plabel" id="labelB">参加者B のスマホ</div>
+<div id="legend"></div>
+</div>
+
+<button id="rec">● REC</button>
+<script src="/__demo/studio.js"></script>
+</body>
+</html>

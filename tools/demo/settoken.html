@@ -1,0 +1,7 @@
+<!doctype html>
+<meta charset="utf-8">
+<script>
+  // 収録用: URL の # に付けた参加者トークンで、そのスマホ画面を開く
+  try { localStorage.setItem('bingo_token', location.hash.slice(1)); } catch {}
+  location.replace('/');
+</script>
