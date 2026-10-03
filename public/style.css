@@ -36,11 +36,14 @@ button.gold{background:var(--gold);color:#4a2d00}
 .ov{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;text-align:center;padding:24px}
 .ov .big{font-weight:900;line-height:1;text-shadow:0 6px 30px rgba(0,0,0,.6)}
 .ov-reach{background:radial-gradient(circle,rgba(255,80,0,.55),rgba(160,0,0,.85));animation:flash .5s infinite alternate}
-.ov-reach .big{font-size:22vw;color:#fff;animation:shake .25s infinite}
+.ov-reach .big{font-size:18vw;color:#fff;animation:shake .25s infinite}
 .ov-bingo{background:radial-gradient(circle,rgba(255,213,74,.7),rgba(180,0,60,.9))}
 .ov-bingo .big{font-size:24vw;color:#fff;animation:pulse .7s infinite alternate}
-.ov-sad{background:rgba(10,10,40,.92)}
-.ov-sad .big{font-size:12vw;color:#9fb3ff}
+.ov-dark{background:radial-gradient(circle at 50% 40%,#2a1c06,#000 75%)}
+.twist{font-size:11vw;font-weight:900;line-height:1.15;margin-top:22px;animation:slam .7s cubic-bezier(.2,1.6,.3,1)}
+.gold{background:linear-gradient(180deg,#fff7c9 0%,#ffd54a 45%,#c98a00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 16px rgba(255,200,60,.7))}
+.gold u{text-decoration-color:#ffd54a}
+@keyframes slam{0%{transform:scale(3);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:scale(1)}}
 @keyframes flash{to{filter:brightness(1.4)}}
 @keyframes shake{25%{transform:translate(-6px,4px) rotate(-2deg)}75%{transform:translate(6px,-4px) rotate(2deg)}}
 @keyframes pulse{to{transform:scale(1.1)}}

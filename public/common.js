@@ -24,7 +24,8 @@ const FX = (() => {
   document.body.appendChild(cv);
   const ctx = cv.getContext('2d');
   let W = 0, H = 0, dpr = 1, parts = [], flakes = [], snowOn = false, running = false, showTimer = null;
-  const COLORS = ['#ff3b3b', '#ffd54a', '#3ddc84', '#4fc3ff', '#ff7ad9', '#ffffff', '#ff9a3c'];
+  let COLORS = ['#ff3b3b', '#ffd54a', '#3ddc84', '#4fc3ff', '#ff7ad9', '#ffffff', '#ff9a3c'];
+  const PALETTES = { party: COLORS, gold: ['#ffd54a', '#fff3b0', '#ffb300', '#ffffff', '#e6a700'] };
   const rnd = (a, b) => a + Math.random() * (b - a);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
@@ -104,7 +105,8 @@ const FX = (() => {
     if (parts.length || snowOn) requestAnimationFrame(frame); else running = false;
   }
   function start() { if (!running) { running = true; requestAnimationFrame(frame); } }
-  return { confetti, cannons, firework, fireworkShow, snow };
+  const palette = (name) => { COLORS = PALETTES[name] || PALETTES.party; };
+  return { confetti, cannons, firework, fireworkShow, snow, palette };
 })();
 
 // ---------- 効果音 (WebAudio で合成。音声ファイル不要) ----------
@@ -132,6 +134,24 @@ const Sfx = (() => {
       [523, 659, 784, 1046, 784, 1046, 1318, 1568].forEach((f, i) => tone(f, i * 0.13, 0.4, 'triangle', 0.22));
       [523, 659, 784, 1046].forEach((f) => tone(f, 1.1, 1.6, 'sawtooth', 0.08));
     },
-    sad() { [392, 370, 349, 330].forEach((f, i) => tone(f, i * 0.4, 0.6, 'triangle', 0.2)); },
+    // 重低音の「ドーン」
+    boom() {
+      if (!ac) return;
+      const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(32, t + 1.1);
+      g.gain.setValueAtTime(0.6, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 1.5);
+      tone(70, 0, 0.5, 'sawtooth', 0.12);
+    },
+    // だんだん速くなるドラムロール (ms ミリ秒)
+    drum(ms = 3500) {
+      let t = 0, gap = 0.16;
+      while (t < ms / 1000) { tone(170 + Math.random() * 40, t, 0.07, 'triangle', 0.16); tone(90, t, 0.05, 'square', 0.05); t += gap; gap = Math.max(0.035, gap * 0.94); }
+    },
+    // 勝者発表のファンファーレ
+    fanfare() {
+      [[392, 0], [523, 0.16], [659, 0.32], [784, 0.48], [784, 0.75], [1046, 0.9]].forEach(([f, at]) => { tone(f, at, 0.5, 'sawtooth', 0.13); tone(f * 2, at, 0.5, 'triangle', 0.12); });
+      [523, 659, 784, 1046, 1318].forEach((f) => tone(f, 1.05, 2.4, 'triangle', 0.14));
+    },
   };
 })();

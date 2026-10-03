@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -38,12 +38,32 @@ html,body{height:100%;overflow:hidden;background:#04160f}
 .sov{position:absolute;inset:0;z-index:60;display:grid;place-items:center;text-align:center}
 .sov .big{font-size:420px;font-weight:900;line-height:.9;color:#fff;text-shadow:0 10px 50px #000}
 .sov .sub{font-size:90px;font-weight:900;margin-top:20px;text-shadow:0 6px 30px #000}
-#sovReach{background:radial-gradient(circle,rgba(255,90,0,.6),rgba(150,0,0,.92));animation:flash .5s infinite alternate}
-#sovReach .big{animation:shake .25s infinite}
 #sovBingo{background:radial-gradient(circle,rgba(255,213,74,.75),rgba(170,0,70,.94))}
 #sovBingo .big{font-size:520px;animation:pulse .7s infinite alternate}
-#sovSad{background:rgba(8,8,40,.95)}
-#sovSad .big{font-size:200px;color:#9fb3ff}
+.sov.dark{background:radial-gradient(circle at 50% 45%,#1a1206,#000 75%);overflow:hidden}
+.sov .inner{position:relative;z-index:2;width:1700px}
+.rays{position:absolute;left:50%;top:50%;width:3200px;height:3200px;margin:-1600px 0 0 -1600px;opacity:0;transition:opacity 1.2s;
+  background:repeating-conic-gradient(from 0deg,rgba(255,213,74,.22) 0deg 7deg,transparent 7deg 18deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0,transparent 62%);mask-image:radial-gradient(circle,#000 0,transparent 62%);animation:spin 26s linear infinite}
+.rays.on{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.line{font-weight:900;opacity:0;transform:translateY(40px) scale(.9);transition:opacity .7s,transform .7s cubic-bezier(.2,1.4,.4,1);text-shadow:0 6px 30px #000}
+.line.show{opacity:1;transform:none}
+.l1{font-size:110px;letter-spacing:.12em;color:#fff}
+.l2{font-size:76px;margin-top:40px;color:#e9e2cf}
+.l3{font-size:150px;margin-top:50px;line-height:1.1}
+.l3.show{animation:slam .7s cubic-bezier(.2,1.6,.3,1)}
+.gold{background:linear-gradient(180deg,#fff7c9 0%,#ffd54a 45%,#c98a00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 28px rgba(255,200,60,.75))}
+.gold u{text-decoration-thickness:10px;text-underline-offset:14px;text-decoration-color:#ffd54a}
+@keyframes slam{0%{transform:scale(3.2);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:scale(1)}}
+#trophy{font-size:210px;line-height:1;margin-top:20px;opacity:0;transform:scale(.2) rotate(-25deg);transition:all .8s cubic-bezier(.2,1.7,.3,1)}
+#trophy.show{opacity:1;transform:none}
+#winnerNames{font-weight:900;line-height:1.15;margin-top:10px;opacity:0}
+#winnerNames.show{opacity:1;animation:slam .8s cubic-bezier(.2,1.6,.3,1),glow 1.6s ease-in-out .8s infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 60px rgba(255,220,90,1))}}
+#flash{position:absolute;inset:0;z-index:80;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:flashout .9s ease-out}
+@keyframes flashout{0%{opacity:1}100%{opacity:0}}
 #soundBtn{position:absolute;right:20px;bottom:14px;z-index:70;font-size:22px;padding:8px 16px;opacity:.7}
 </style>
 </head>
@@ -52,10 +72,8 @@ html,body{height:100%;overflow:hidden;background:#04160f}
   <div id="top">
     <div class="t">🎄 XMAS BINGO 🎄</div>
     <div id="stats">
-      <span>抽選 <b id="sDrawn">0</b>/75</span>
-      <span>参加者 <b id="sCount">0</b></span>
-      <span>リーチ <b id="sReach">0</b></span>
-      <span>BINGO <b id="sBingo">0</b></span>
+      <span>DRAW <b id="sDrawn">0</b>/75</span>
+      <span>PLAYERS <b id="sCount">0</b></span>
     </div>
   </div>
   <div id="main">
@@ -70,16 +88,36 @@ html,body{height:100%;overflow:hidden;background:#04160f}
   <div id="lobby">
     <div>
       <div class="t">MERRY CHRISTMAS<br>BINGO</div>
+      <div style="font-size:44px;font-weight:800;margin-top:20px">Scan to join 📱</div>
       <div id="qr"></div>
       <div id="url"></div>
-      <div id="cnt">参加者 <span id="lcount">0</span> 人</div>
+      <div id="cnt"><span id="lcount">0</span> players joined</div>
     </div>
   </div>
 
-  <div id="sovReach" class="sov hidden"><div><div class="big">REACH!</div><div class="sub" id="reachSub"></div></div></div>
-  <div id="sovBingo" class="sov hidden"><div><div class="big">BINGO!</div><div class="sub" id="bingoSub"></div></div></div>
-  <div id="sovSad" class="sov hidden"><div><div class="sub" id="sadSub"></div><div class="big" id="sadName"></div></div></div>
-  <button id="soundBtn" class="ghost">🔊 クリックで音をON</button>
+  <div id="sovBingo" class="sov hidden"><div><div class="big">BINGO!</div><div class="sub">🎉 Congratulations! 🎉</div></div></div>
+
+  <!-- 発表1: 実は、BINGOになっていない人が勝者 -->
+  <div id="sovTwist" class="sov dark hidden">
+    <div class="rays"></div>
+    <div class="inner">
+      <div class="line l1">BUT WAIT…</div>
+      <div class="line l2">The REAL winner of this game is…</div>
+      <div class="line l3 gold">whoever did <u>NOT</u> get BINGO!</div>
+    </div>
+  </div>
+
+  <!-- 発表2: 勝者の名前 -->
+  <div id="sovWinner" class="sov dark hidden">
+    <div class="rays"></div>
+    <div class="inner">
+      <div class="line l1 show">AND THE WINNER IS…</div>
+      <div id="trophy">🏆</div>
+      <div id="winnerNames" class="gold"></div>
+    </div>
+  </div>
+  <div id="flash"></div>
+  <button id="soundBtn" class="ghost">🔊 Click to enable sound</button>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>

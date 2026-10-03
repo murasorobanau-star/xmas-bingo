@@ -1,7 +1,7 @@
 'use strict';
 const { letterOf } = BingoCore;
 let pw = sessionStorage.getItem('bingo_admin') || '';
-let state = null, busyUntil = 0, listKey = '';
+let state = null, revealBusyUntil = 0, busyUntil = 0, listKey = '';
 const show = (id, on) => $(id).classList.toggle('hidden', !on);
 const adm = (path, body) => api(path, { method: body ? 'POST' : 'GET', body, admin: pw });
 const PHASES = { lobby: '参加受付中', playing: 'ゲーム中', finished: '終了' };
@@ -11,6 +11,7 @@ async function poll() {
     state = await adm('/api/admin/state');
     show('#login', false); show('#main', true);
     busyUntil = state.busyMs < 0 ? Infinity : Date.now() + state.busyMs;
+    revealBusyUntil = Date.now() + state.revealBusyMs;
     render();
   } catch (e) {
     if (e.status === 401) { show('#main', false); show('#login', true); if (pw) $('#loginErr').textContent = e.message; }
@@ -62,6 +63,13 @@ async function draw() {
   poll();
 }
 $('#drawBtn').onclick = draw;
+async function reveal() {
+  if (!state || state.phase !== 'finished' || Date.now() < revealBusyUntil) return;
+  revealBusyUntil = Date.now() + 1500;
+  try { await adm('/api/admin/reveal', {}); } catch (e) { console.warn(e.message); }
+  poll();
+}
+$('#reveal1').onclick = $('#reveal2').onclick = reveal;
 addEventListener('keydown', (e) => {
   if ((e.code === 'Space' || e.code === 'Enter') && !/INPUT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); draw(); }
 });
@@ -78,6 +86,19 @@ setInterval(() => {
   const playing = state.phase === 'playing';
   b.disabled = !playing || left > 0;
   b.textContent = state.phase === 'finished' ? '🎉 終了' : left === Infinity ? '🎉 終了' : left > 0 ? `演出中… ${Math.ceil(left / 1000)}` : `DRAW (${state.drawn.length + 1}回目)`;
+}, 200);
+// 発表ボタン: 段階に応じて、押せるのは次の1つだけ
+setInterval(() => {
+  if (!state) return;
+  const fin = state.phase === 'finished';
+  show('#revealBox', fin);
+  if (!fin) return;
+  const wait = Math.ceil((revealBusyUntil - Date.now()) / 1000);
+  $('#reveal1').disabled = state.reveal !== 0 || wait > 0;
+  $('#reveal2').disabled = state.reveal !== 1 || wait > 0;
+  $('#revealHint').textContent = state.reveal >= 2 ? '発表はすべて終わりました 🎉'
+    : wait > 0 ? `演出中… あと ${wait} 秒で次のボタンを押せます`
+    : state.reveal === 0 ? '次は ① を押してください' : '次は ② を押してください';
 }, 200);
 setInterval(poll, 1500);
 poll();

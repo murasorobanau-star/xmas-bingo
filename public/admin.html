@@ -48,11 +48,18 @@
     <div id="playBox" class="hidden">
       <div class="panel secret center">
         <div class="muted">🔒 管理者だけの情報</div>
-        BINGOにならない人（<b id="unluckyN">0</b>人）: <b id="unluckyName"></b><br>
+        勝者＝BINGOにならない人（<b id="unluckyN">0</b>人）: <b id="unluckyName"></b><br>
         <b id="atDrawView"></b> 回目で一斉にBINGO / BINGO済み <b id="bingoN">0</b> 人
       </div>
       <button id="drawBtn">DRAW</button>
       <p class="muted center" id="drawHint">Space / Enter キーでも抽選できます</p>
+      <div id="revealBox" class="panel hidden" style="border:2px solid var(--gold)">
+        <h3 style="margin-top:0">🎬 ゲーム終了後の発表</h3>
+        <p class="muted">会場が落ち着いたら、順番に押してください。スクリーンと全員のスマホに演出が出ます。</p>
+        <button id="reveal1" class="gold" style="width:100%">① 種明かし：「実は、BINGOになっていない人が勝者です」</button>
+        <button id="reveal2" class="gold" style="width:100%;margin-top:10px">② 勝者の名前を発表</button>
+        <p class="muted center" id="revealHint"></p>
+      </div>
       <div class="panel center">
         <div class="muted">これまでに出た数字</div>
         <div class="chips" id="hist" style="margin-top:8px"></div>

@@ -7,14 +7,16 @@ const store = {
 };
 
 let token = store.get();
-let me = null; // {name, card}
+let me = null; // {name, card, isWinner}
 let phase = 'lobby';
 let drawn = [];
 let rolling = null;
 let snapInfo = {};
 let loading = false;
+let revealShown = 0;
 
 const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const label = (i) => letterOf(me.card[i]) + me.card[i];
 
 function render() {
   const joined = !!me;
@@ -22,7 +24,7 @@ function render() {
   show('#wait', joined && (phase === 'lobby' || !me.card));
   show('#game', joined && phase !== 'lobby' && !!me.card);
   $('#waitCount').textContent = snapInfo.count ?? 0;
-  if (joined) $('#hello').textContent = `${me.name} さん、参加ありがとう！`;
+  if (joined) $('#hello').textContent = `Welcome, ${me.name}!`;
   if (joined && me.card && phase !== 'lobby') renderCard(false);
 }
 
@@ -33,6 +35,16 @@ function buildCard() {
   for (let i = 0; i < 25; i++) el.insertAdjacentHTML('beforeend', `<div class="cell" data-i="${i}"></div>`);
 }
 
+function statusText() {
+  if (snapInfo.reveal >= 2) {
+    if (me.isWinner) return '🏆 You are the winner!';
+    const names = snapInfo.winnerNames || [];
+    return names.length ? `🏆 Winner: ${names.join(', ')}` : 'Game over';
+  }
+  if (phase === 'finished') return 'Game over';
+  return drawn.length ? '' : 'No numbers drawn yet';
+}
+
 function renderCard(animateNum) {
   buildCard();
   const set = new Set(drawn);
@@ -41,17 +53,15 @@ function renderCard(animateNum) {
     const i = +c.dataset.i, n = me.card[i];
     c.textContent = i === FREE ? 'FREE' : n;
     c.classList.toggle('free', i === FREE);
-    const hit = i === FREE || set.has(n);
-    c.classList.toggle('hit', hit && i !== FREE);
-    c.classList.toggle('need', a.needCells.includes(i));
+    c.classList.toggle('hit', i !== FREE && set.has(n));
+    c.classList.toggle('need', phase === 'playing' && a.needCells.includes(i));
     if (animateNum && n === animateNum) { c.classList.remove('stamp'); void c.offsetWidth; c.classList.add('stamp'); }
   });
-  $('#needs').textContent = a.needCells.length ? `待ち: ${a.needCells.map((i) => letterOf(me.card[i]) + me.card[i]).join(' / ')}` : '';
+  $('#needs').textContent = phase === 'playing' && a.needCells.length ? `Waiting for: ${a.needCells.map(label).join(' / ')}` : '';
   $('#drawnCount').textContent = drawn.length;
   $('#history').innerHTML = drawn.slice().reverse().map((n) => `<span class="chip">${letterOf(n)}${n}</span>`).join('');
   $('#me').textContent = me.name;
-  if (!rolling) setBall(drawn[drawn.length - 1]);
-  $('#status').textContent = drawn.length ? '' : 'まだ数字は出ていません';
+  if (!rolling) { setBall(drawn[drawn.length - 1]); $('#status').textContent = statusText(); }
 }
 
 function setBall(n) {
@@ -60,7 +70,7 @@ function setBall(n) {
 
 function startRolling() {
   stopRolling();
-  $('#status').textContent = '抽選中… Drawing…';
+  $('#status').textContent = 'Drawing…';
   rolling = setInterval(() => setBall(1 + Math.floor(Math.random() * 75)), 80);
 }
 function stopRolling() { clearInterval(rolling); rolling = null; }
@@ -78,30 +88,56 @@ async function loadMe() {
 }
 
 function flash(id, ms) { show(id, true); setTimeout(() => show(id, false), ms); }
+function hideOverlays() { ['#ovReach', '#ovBingo', '#ovTwist', '#ovWin', '#ovResult'].forEach((id) => show(id, false)); }
 
 function onDraw(d) {
   stopRolling();
   const before = me?.card ? analyze(me.card, new Set(drawn)) : null;
   drawn[d.order - 1] = d.n;
+  if (d.final) phase = 'finished';
   if (!me?.card) { render(); return; }
   setBall(d.n);
-  Sfx.reveal();
   renderCard(d.n);
   const after = analyze(me.card, new Set(drawn));
   if (after.bingo && !before.bingo) {
     navigator.vibrate?.([300, 100, 300, 100, 600]);
-    $('#bingoSub').textContent = `いま ${d.bingo} 人がBINGO！`;
-    show('#ovBingo', true); Sfx.bingo(); FX.cannons(120); FX.fireworkShow(7000);
+    show('#ovBingo', true); FX.palette('party'); FX.cannons(120); FX.fireworkShow(7000);
     setTimeout(() => show('#ovBingo', false), 9000);
-  } else if (d.final && !after.bingo) {
-    setTimeout(() => { show('#ovSad', true); Sfx.sad(); loadMe(); }, 800);
-  } else if (after.needCells.length > before.needCells.length) {
+  } else if (!d.final && after.needCells.length > before.needCells.length) {
+    // 自分がリーチになった → 声を出してもらう (BINGOにならなかった人には、終了時に何も出さない)
     navigator.vibrate?.([200, 100, 200]);
     $('#reachText').textContent = after.needCells.length > 1 ? 'DOUBLE REACH!' : 'REACH!';
-    $('#reachSub').textContent = '待ち: ' + after.needCells.map((i) => letterOf(me.card[i]) + me.card[i]).join(' / ');
-    Sfx.reach(); FX.confetti(60);
+    $('#reachSub').textContent = 'One more: ' + after.needCells.map(label).join(' / ');
+    FX.palette('party'); FX.confetti(60);
     flash('#ovReach', 3500);
   }
+}
+
+// 終了後の発表。instant = 画面を開き直したとき (演出なし)
+async function onReveal(stage, names, instant) {
+  if (!me || stage === revealShown) return;
+  revealShown = stage;
+  snapInfo.reveal = stage; snapInfo.winnerNames = names;
+  if (stage === 1) {
+    if (instant) return;
+    hideOverlays();
+    setTimeout(() => { show('#ovTwist', true); navigator.vibrate?.(400); }, 6000); // スクリーンの演出に合わせる
+    return;
+  }
+  await loadMe(); // 自分が勝者かどうかは、この段階で初めてサーバーが教える
+  if (instant) return;
+  setTimeout(() => {
+    hideOverlays();
+    if (me?.isWinner) {
+      show('#ovWin', true);
+      navigator.vibrate?.([400, 100, 400, 100, 800]);
+      FX.palette('gold'); FX.cannons(160); FX.fireworkShow(10000);
+    } else {
+      $('#resultHead').textContent = names.length > 1 ? 'THE WINNERS ARE' : names.length ? 'THE WINNER IS' : 'NO WINNER';
+      $('#resultNames').textContent = names.length ? names.join(' · ') : 'Everyone got BINGO!';
+      show('#ovResult', true);
+    }
+  }, 3900); // スクリーンのドラムロールが終わるタイミング
 }
 
 connect({
@@ -110,18 +146,21 @@ connect({
     snapInfo = s; phase = s.phase;
     if (!rolling || !s.drawing) drawn = s.drawn.slice();
     if (s.drawing && !rolling) startRolling();
+    if (phase === 'lobby') { revealShown = 0; hideOverlays(); }
     if (me && (was !== phase || (phase !== 'lobby' && !me.card))) loadMe();
     else render();
+    if (s.reveal && s.reveal !== revealShown) onReveal(s.reveal, s.winnerNames, true);
   },
   drawing() { if (me?.card) startRolling(); },
   draw: onDraw,
+  reveal(r) { onReveal(r.stage, r.winnerNames, false); },
   hardreset() { store.clear(); location.reload(); },
 });
 
-$('#ovSad').onclick = () => show('#ovSad', false);
+for (const id of ['#ovTwist', '#ovWin', '#ovResult']) $(id).onclick = () => show(id, false);
 $('#joinBtn').onclick = async () => {
   const name = $('#name').value.trim();
-  if (!name) { $('#joinErr').textContent = 'お名前を入力してください'; return; }
+  if (!name) { $('#joinErr').textContent = 'Please enter your name'; return; }
   $('#joinBtn').disabled = true;
   try {
     const r = await api('/api/join', { method: 'POST', body: { name } });

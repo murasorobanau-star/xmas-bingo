@@ -16,6 +16,7 @@ addEventListener('resize', () => (stageRect = fit()));
 const adminState = () => fetch('/api/admin/state', { headers: { 'x-admin': PW } }).then((r) => r.json());
 
 function caption(step, text, note = '') {
+  console.log('caption:', step, text);
   $('#capStep').textContent = step;
   $('#capText').textContent = text;
   $('#capNote').textContent = note;
@@ -43,7 +44,7 @@ function botNames(n) {
 
 async function scenario() {
   const tokens = {};
-  caption('', 'クリスマスビンゴ デモ', '指定した回で全員が一斉にBINGO。でも、何人かだけBINGOにならない…');
+  caption('', 'クリスマスビンゴ デモ', '指定した回で全員が一斉にBINGO。でも本当の勝者は…');
   doc('#fScreen').querySelector('#soundBtn')?.click(); // 効果音ON
   await sleep(3500);
 
@@ -70,7 +71,7 @@ async function scenario() {
   await sleep(2500);
 
   // 開始
-  caption('② ゲーム開始', '管理者が「BINGOにならない人数」を決めて開始', '今回は 1人。誰になるかは開始時にランダムで決まり、参加者には終了まで秘密です');
+  caption('② ゲーム開始', '管理者が「BINGOにならない人数」を決めて開始', '今回は 1人。誰になるかはランダムで、参加者には発表まで秘密です');
   const ad = doc('#fAdmin');
   ad.querySelector('#unluckyCount').scrollIntoView({ block: 'center' });
   await sleep(800);
@@ -88,11 +89,11 @@ async function scenario() {
   let nameB = unlucky;
   if (unlucky === 'Sakura') {
     nameB = names[0];
-    $('#labelA').textContent = '参加者A：Sakura\n（BINGOにならない人）';
+    $('#labelA').textContent = '参加者A：Sakura\n（BINGOにならない人＝勝者）';
     $('#labelB').textContent = `参加者B：${nameB}\n（BINGOになる人）`;
   } else {
     $('#labelA').textContent = '参加者A：Sakura\n（BINGOになる人）';
-    $('#labelB').textContent = `参加者B：${nameB}\n（BINGOにならない人）`;
+    $('#labelB').textContent = `参加者B：${nameB}\n（BINGOにならない人＝勝者）`;
   }
   $('#fPhoneB').src = `http://127.0.0.1:${location.port}/__demo/settoken.html#${tokens[nameB]}`;
   await sleep(1200);
@@ -108,16 +109,30 @@ async function scenario() {
     if (btn.disabled) { await sleep(250); continue; }
     const k = s.drawn.length + 1;
     const note = k === 1 ? '出た数字は、参加者のカードに自動でマークされます'
-      : s.reach >= s.count ? `参加者全員がリーチ！（${s.reach}人）`
-      : s.reach ? `いま リーチ ${s.reach}人。リーチになるとスマホも光ります` : 'まだリーチの人はいません';
+      : k < 8 ? 'リーチになった人は、自分のスマホが光って分かります'
+      : 'スクリーンには人数を出しません。参加者が「リーチ！」と声を上げます';
     caption('④ 抽選', `管理者が DRAW を押す（${k}回目）`, note);
     await sleep(700);
     btn.click();
     await sleep(2500);
   }
 
-  caption('⑤ ゲーム終了', '12回目で、1人を除いて全員が一斉にBINGO！', 'ここでゲーム終了。そして…BINGOになれなかった1人を発表');
-  await sleep(23000);
+  caption('⑤ BINGO！', '指定した12回目で、一斉にBINGO → ゲーム終了', `${unlucky} さんだけはBINGOにならず…でも、まだ誰も気づいていません`);
+  await sleep(11500);
+
+  // 発表ボタンを順に押す (押せるようになるまで待つ)
+  const press = async (sel) => {
+    ad.querySelector('#revealBox').scrollIntoView({ block: 'start' });
+    while (ad.querySelector(sel).disabled) await sleep(200);
+    await sleep(1200);
+    ad.querySelector(sel).click();
+  };
+  caption('⑥ 種明かし', '管理者が「① 種明かし」ボタンを押す', '実は…BINGOになっていない人が勝者です');
+  await press('#reveal1');
+  await sleep(11000);
+  caption('⑦ 勝者の発表', '管理者が「② 勝者の名前を発表」ボタンを押す', '勝者のスマホには YOU WIN! と表示されます');
+  await press('#reveal2');
+  await sleep(15000);
   caption('', 'Merry Christmas! 🎄', '');
   await sleep(3000);
 }

@@ -26,12 +26,14 @@ let S = {
   unluckyIds: [],
   bingoAt: 12,
   unluckyNames: [],
+  reveal: 0, // 終了後の発表: 0=まだ / 1=「BINGOになっていない人が勝者」 / 2=勝者の名前
 };
 let pos = null; // seq から作る「n が何回目か」
 let drawing = false;
 let busyUntil = 0;
 let reachSet = new Set();
 let bingoSet = new Set();
+let revealBusyUntil = 0;
 const clients = new Set();
 
 function load() {
@@ -75,9 +77,9 @@ function snap() {
     drawn: S.drawn,
     drawing,
     count: Object.keys(S.participants).length,
-    reach: reachSet.size,
-    unluckyNames: S.phase === 'finished' ? S.unluckyNames : [],
-    bingo: bingoSet.size,
+    // リーチ・BINGOの人数は参加者には送らない。勝者の名前も、発表の2段階目まで送らない
+    reveal: S.reveal,
+    winnerNames: S.reveal >= 2 ? S.unluckyNames : [],
   };
 }
 
@@ -125,6 +127,7 @@ function startGame(bingoAt, unluckyCount) {
   pos = game.posOf(S.seq);
   S.unluckyIds = [...unlucky];
   S.unluckyNames = S.unluckyIds.map((id) => S.participants[id].name);
+  S.reveal = 0;
   S.bingoAt = bingoAt;
   S.drawn = [];
   S.phase = 'playing';
@@ -150,36 +153,32 @@ function draw() {
     S.drawn.push(n);
     drawing = false;
 
-    const prevReach = reachSet;
-    const prevBingo = bingoSet;
     reachSet = new Set(reachIds());
-    const winners = bingoPlayers();
-    bingoSet = new Set(winners.map((p) => p.id));
-    const newReach = [...reachSet].filter((id) => !prevReach.has(id));
-    const newBingo = winners.filter((p) => !prevBingo.has(p.id));
+    bingoSet = new Set(bingoPlayers().map((p) => p.id));
     const final = S.drawn.length >= S.bingoAt;
-    const payload = {
-      n,
-      order: S.drawn.length,
-      reach: reachSet.size,
-      reachNew: newReach.length,
-      reachNames: newReach.slice(0, 6).map((id) => S.participants[id].name),
-      bingoNew: newBingo.length,
-      bingoNames: newBingo.slice(0, 5).map((p) => p.name),
-      bingo: winners.length,
-      final,
-    };
+    const payload = { n, order: S.drawn.length, final };
     if (final) {
       S.phase = 'finished';
-      payload.unluckyNames = S.unluckyNames;
       busyUntil = Infinity;
+      revealBusyUntil = Date.now() + 8000 * T; // BINGOの演出が落ち着くまで発表ボタンを待たせる
     } else {
-      busyUntil = Date.now() + (newBingo.length ? 6000 : newReach.length ? 5000 : 2200) * T;
+      busyUntil = Date.now() + 2500 * T;
     }
     save();
     broadcast('draw', payload);
     if (final) broadcast('snap', snap());
   }, DRAW_MS);
+}
+
+// 終了後の発表を1段階進める (管理者がボタンを押すたびに呼ばれる)
+function reveal() {
+  if (S.phase !== 'finished') throw new HttpError(409, 'ゲームが終わってから発表できます');
+  if (S.reveal >= 2) throw new HttpError(409, 'すでに発表済みです');
+  if (Date.now() < revealBusyUntil) throw new HttpError(409, '少し待ってください');
+  S.reveal++;
+  revealBusyUntil = Date.now() + 7000 * T;
+  save();
+  broadcast('reveal', { stage: S.reveal, winnerNames: S.reveal >= 2 ? S.unluckyNames : [] });
 }
 
 function reset(hard) {
@@ -188,6 +187,7 @@ function reset(hard) {
   S.drawn = [];
   S.unluckyIds = [];
   S.unluckyNames = [];
+  S.reveal = 0;
   pos = null;
   reachSet = new Set();
   bingoSet = new Set();
@@ -263,8 +263,8 @@ async function handleApi(req, res, url) {
   if (route === 'POST /api/join') {
     const body = await readBody(req);
     const name = String(body.name || '').trim().slice(0, 24);
-    if (!name) throw new HttpError(400, '名前を入力してください');
-    if (Object.keys(S.participants).length >= MAX_PLAYERS) throw new HttpError(503, '満員です');
+    if (!name) throw new HttpError(400, 'Please enter your name');
+    if (Object.keys(S.participants).length >= MAX_PLAYERS) throw new HttpError(503, 'Sorry, the game is full');
     const p = {
       id: crypto.randomBytes(5).toString('hex'),
       token: crypto.randomBytes(16).toString('hex'),
@@ -282,7 +282,7 @@ async function handleApi(req, res, url) {
   if (route === 'GET /api/me') {
     const p = findByToken(url.searchParams.get('token'));
     if (!p) throw new HttpError(404, 'not found');
-    return sendJson(res, 200, { name: p.name, card: p.card, isUnlucky: S.unluckyIds.includes(p.id) && S.phase === 'finished' });
+    return sendJson(res, 200, { name: p.name, card: p.card, isWinner: S.reveal >= 2 && S.unluckyIds.includes(p.id) });
   }
 
   if (url.pathname.startsWith('/api/admin/')) {
@@ -297,7 +297,10 @@ async function handleApi(req, res, url) {
         participants: S.phase === 'lobby' ? list : undefined,
         unlucky: S.unluckyIds.map((id) => ({ id, name: S.participants[id]?.name })),
         bingoAt: S.bingoAt,
+        reach: reachSet.size,
+        bingo: bingoSet.size,
         busyMs: busyUntil === Infinity ? -1 : Math.max(0, busyUntil - Date.now()),
+        revealBusyMs: Math.max(0, revealBusyUntil - Date.now()),
       });
     }
     const body = req.method === 'POST' ? await readBody(req) : {};
@@ -307,6 +310,10 @@ async function handleApi(req, res, url) {
     }
     if (route === 'POST /api/admin/draw') {
       draw();
+      return sendJson(res, 200, { ok: true });
+    }
+    if (route === 'POST /api/admin/reveal') {
+      reveal();
       return sendJson(res, 200, { ok: true });
     }
     if (route === 'POST /api/admin/reset') {
