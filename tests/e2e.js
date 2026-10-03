@@ -15,7 +15,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const pre = await get('/api/me?token=' + tokens[0]);
   assert.strictEqual(pre.card, null, 'カードは開始前に見えない');
 
-  await post('/api/admin/start', { bingoAt: 12, spread: 3, unluckyCount: 5 });
+  await post('/api/admin/start', { bingoAt: 12, unluckyCount: 5 });
   const unlucky = (await get('/api/admin/state')).unlucky; // ランダムに決まる
   assert.strictEqual(unlucky.length, 5);
   const late = (await post('/api/join', { name: 'late' })).token; // 途中参加 → 当然BINGO側
@@ -29,6 +29,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     last = await get('/api/admin/state');
     assert.strictEqual(last.drawn.length, k);
     progress.push(`${k}:R${last.reach}/B${last.bingo}`);
+    if (k < 12) assert.strictEqual(last.bingo, 0, `${k}回目でBINGOが出た`);
+    if (k < 12) assert.strictEqual(last.phase, 'playing');
+    // 終了前は、BINGOにならない人の情報が誰にも配信されない
+    if (k < 12) assert.deepStrictEqual((await (await fetch(base + '/api/me?token=' + tokens[0])).json()).isUnlucky, false);
   }
   console.log('各回のリーチ/BINGO人数', progress.join(' '));
   assert.strictEqual(last.phase, 'finished');
