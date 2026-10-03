@@ -33,3 +33,9 @@ ADMIN_PASSWORD=好きなパスワード npm start     # http://localhost:3000
 npm test                                   # カード生成ロジック
 FAST=1 PORT=3999 ADMIN_PASSWORD=t node server.js &  node tests/e2e.js   # 300人の通しテスト
 ```
+
+## デモ動画の作成
+```bash
+node tools/demo/record.js      # → demo/xmas-bingo-demo.mp4 (約2分40秒)
+```
+ローカルでアプリを起動し、スクリーン・管理者画面・参加者2人のスマホを1画面に並べて、ゲーム1回分を Chrome で自動録画します（300人は自動参加）。Google Chrome が必要です。
