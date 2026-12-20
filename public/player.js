@@ -172,4 +172,17 @@ $('#joinBtn').onclick = async () => {
 $('#name').addEventListener('keydown', (e) => e.key === 'Enter' && $('#joinBtn').click());
 
 FX.snow(true, 40);
-if (token) loadMe(); else render();
+// パーティーのアプリの GAMES から来たとき（#name=…&id=…）は、名前を入れずにそのまま参加する
+const fromParty = new URLSearchParams(location.hash.slice(1));
+const partyName = (fromParty.get('name') || '').trim();
+const partyId = (fromParty.get('id') || '').replace(/[^0-9A-Za-z-]/g, '').slice(0, 8);
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+(async () => {
+  if (token) await loadMe();
+  if (token) return;
+  if (partyName) {
+    const tag = partyId ? ' #' + partyId : '';
+    $('#name').value = partyName.slice(0, 24 - tag.length).trim() + tag;
+    $('#joinBtn').click();
+  } else render();
+})();
