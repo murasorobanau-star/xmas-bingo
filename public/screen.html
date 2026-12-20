@@ -10,7 +10,7 @@ html,body{height:100%;overflow:hidden;background:#04160f}
 #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:radial-gradient(circle at 30% 0,#14724b,#04160f 75%);overflow:hidden}
 #top{display:flex;justify-content:space-between;align-items:center;padding:24px 60px;height:110px}
 #top .t{font-size:64px;font-weight:900;letter-spacing:.06em;text-shadow:0 4px 20px #000}
-#stats{display:flex;gap:28px;font-size:34px;font-weight:800}
+#stats{display:flex;gap:28px;font-size:34px;font-weight:800;color:#fff;text-shadow:0 3px 12px #000}
 #stats span b{font-size:52px;color:var(--gold)}
 #main{display:flex;height:850px;padding:0 60px;gap:50px;align-items:center}
 #left{width:640px;text-align:center}
@@ -20,13 +20,13 @@ html,body{height:100%;overflow:hidden;background:#04160f}
 #bigBall.pop{animation:ballpop .7s cubic-bezier(.2,1.8,.4,1)}
 #bigBall.rolling{filter:blur(1.5px)}
 @keyframes ballpop{0%{transform:scale(.3)}100%{transform:scale(1)}}
-#label{font-size:38px;margin-top:26px;opacity:.85;min-height:50px}
+#label{font-size:40px;margin-top:26px;min-height:50px;font-weight:800;color:#fff;text-shadow:0 3px 12px #000}
 #recent{display:flex;gap:14px;justify-content:center;margin-top:20px}
 #recent .rb{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:900;color:#222;background:#fff;line-height:1}
 #board{flex:1;display:grid;gap:10px}
 .brow{display:grid;grid-template-columns:70px repeat(15,1fr);gap:8px;align-items:center}
-.brow .l{font-size:54px;font-weight:900;text-align:center}
-.bc{aspect-ratio:1;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.35);font-size:34px;font-weight:800}
+.brow .l{font-size:58px;font-weight:900;text-align:center;-webkit-text-stroke:2px rgba(255,255,255,.9);text-shadow:0 0 18px rgba(255,255,255,.45),0 3px 8px #000}
+.bc{aspect-ratio:1;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.16);color:rgba(255,255,255,.9);font-size:36px;font-weight:800;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 .bc.on{background:var(--red);color:#fff;box-shadow:0 0 18px rgba(255,80,80,.6)}
 .bc.new{animation:newc 1s ease-out 3;background:var(--gold);color:#4a2d00}
 @keyframes newc{50%{transform:scale(1.35)}}
@@ -87,7 +87,7 @@ html,body{height:100%;overflow:hidden;background:#04160f}
 
   <div id="lobby">
     <div>
-      <div class="t">MERRY CHRISTMAS<br>BINGO</div>
+      <div class="t">MERRY CHRISTMAS</div>
       <div style="font-size:44px;font-weight:800;margin-top:20px">Scan to join 📱</div>
       <div id="qr"></div>
       <div id="url"></div>

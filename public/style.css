@@ -11,7 +11,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 button.ghost{background:rgba(255,255,255,.14)}
 button.gold{background:var(--gold);color:#4a2d00}
 .center{text-align:center}
-.muted{opacity:.7;font-size:14px}
+.muted{opacity:.88;font-size:14px}
 .title{font-size:30px;font-weight:900;text-align:center;letter-spacing:.04em;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .hidden{display:none!important}
 

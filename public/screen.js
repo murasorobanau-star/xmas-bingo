@@ -1,6 +1,8 @@
 'use strict';
 const { letterOf } = BingoCore;
 const BALL_COLORS = { B: '#e53935', I: '#fb8c00', N: '#43a047', G: '#1e88e5', O: '#8e24aa' };
+// 盤面の左の B I N G O は、暗い背景でも読めるよう明るい色にする
+const LETTER_COLORS = { B: '#ff6b6b', I: '#ffb74d', N: '#7ee08a', G: '#64b5ff', O: '#d18cff' };
 const show = (id, on) => $(id).classList.toggle('hidden', !on);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -17,7 +19,7 @@ const board = $('#board');
 'BINGO'.split('').forEach((l, r) => {
   const row = document.createElement('div');
   row.className = 'brow';
-  row.innerHTML = `<div class="l" style="color:${BALL_COLORS[l]}">${l}</div>` +
+  row.innerHTML = `<div class="l" style="color:${LETTER_COLORS[l]}">${l}</div>` +
     Array.from({ length: 15 }, (_, k) => `<div class="bc" id="c${r * 15 + k + 1}">${r * 15 + k + 1}</div>`).join('');
   board.appendChild(row);
 });
