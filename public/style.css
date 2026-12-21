@@ -43,6 +43,8 @@ button.gold{background:var(--gold);color:#4a2d00}
 .twist{font-size:11vw;font-weight:900;line-height:1.15;margin-top:22px;animation:slam .7s cubic-bezier(.2,1.6,.3,1)}
 .gold{background:linear-gradient(180deg,#fffbe0 0%,#ffe27a 50%,#ffc21a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #3a2500) drop-shadow(0 0 14px rgba(255,200,60,.6))}
 .gold u{text-decoration-color:#ffd54a}
+/* 金色のボタンは、上の「金色の文字」とは別物（文字を透明にしない） */
+button.gold{-webkit-background-clip:border-box;background-clip:border-box;-webkit-text-fill-color:#4a2d00;color:#4a2d00;filter:none;text-shadow:none}
 @keyframes slam{0%{transform:scale(3);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:scale(1)}}
 @keyframes flash{to{filter:brightness(1.4)}}
 @keyframes shake{25%{transform:translate(-6px,4px) rotate(-2deg)}75%{transform:translate(6px,-4px) rotate(2deg)}}
