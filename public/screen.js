@@ -75,16 +75,33 @@ async function twistShow(instant) {
   await step('.l3', 0);
 }
 
+// 文字が枠（幅 maxW・高さ maxH、1920×1080 の画面上の大きさ）に収まるまで、少しずつ小さくする
+function fitText(el, maxW, maxH) {
+  let size = parseFloat(el.style.fontSize) || 100;
+  for (let i = 0; i < 40 && size > 28 && (el.scrollHeight > maxH || el.scrollWidth > maxW); i++) {
+    size = Math.floor(size * 0.92);
+    el.style.fontSize = size + 'px';
+  }
+}
+
 // 発表2: 勝者の名前
 async function winnerShow(names, instant) {
   const my = ++token;
   show('#sovBingo', false); show('#sovTwist', false);
   resetLines('#sovWinner');
   const el = $('#winnerNames');
-  el.textContent = names.length ? names.join('   ·   ') : 'No winner — everyone got BINGO!';
+  // 名前の途中では折り返さない（1人ずつのかたまりで並べる）
+  const escH = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  if (names.length) el.innerHTML = names.map((n) => `<span class="wn">${escH(n)}</span>`).join('<span class="wsep">·</span>');
+  else el.textContent = 'No winner — everyone got BINGO!';
   el.style.fontSize = (!names.length ? 90 : names.length === 1 ? 230 : names.length <= 3 ? 150 : names.length <= 8 ? 90 : 56) + 'px';
   $('#sovWinner .l1').textContent = names.length > 1 ? 'AND THE WINNERS ARE…' : 'AND THE WINNER IS…';
   show('#sovWinner', true);
+  const head = $('#sovWinner .l1');
+  head.style.fontSize = '110px';
+  head.style.whiteSpace = 'nowrap';
+  fitText(head, 1700, 140); // 見出しは1行に収める
+  fitText(el, 1700, 1080 - 140 - 230 - 120); // 長い名前・大人数でも画面に収まるまで小さくする
   $('#sovWinner .l1').classList.add('show');
   if (!instant) { Sfx.boom(); Sfx.drum(3600); await sleep(3800); }
   if (my !== token) return;

@@ -59,7 +59,9 @@ html,body{height:100%;overflow:hidden;background:#04160f}
 @keyframes slam{0%{transform:scale(3.2);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:scale(1)}}
 #trophy{font-size:210px;line-height:1;margin-top:20px;opacity:0;transform:scale(.2) rotate(-25deg);transition:all .8s cubic-bezier(.2,1.7,.3,1)}
 #trophy.show{opacity:1;transform:none}
-#winnerNames{font-weight:900;line-height:1.15;margin-top:10px;opacity:0}
+#winnerNames{font-weight:900;line-height:1.15;margin-top:10px;opacity:0;overflow-wrap:anywhere}
+#winnerNames .wn{white-space:nowrap;display:inline-block}
+#winnerNames .wsep{display:inline-block;margin:0 .45em;opacity:.7}
 #winnerNames.show{opacity:1;animation:slam .8s cubic-bezier(.2,1.6,.3,1),glow 1.6s ease-in-out .8s infinite alternate}
 @keyframes glow{to{filter:drop-shadow(0 0 60px rgba(255,220,90,1))}}
 #flash{position:absolute;inset:0;z-index:80;background:#fff;opacity:0;pointer-events:none}
