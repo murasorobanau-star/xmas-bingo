@@ -60,7 +60,7 @@ $('#list').addEventListener('click', async (e) => {
 });
 $('#search').oninput = renderList;
 $('#startBtn').onclick = async () => {
-  if (!confirm(`参加者 ${state.count} 人で開始します。BINGOにならない人（${$('#unluckyCount').value}人）はランダムに決まります。よろしいですか？`)) return;
+  if (!confirm(`参加者 ${state.count} 人で開始します。勝者（${$('#unluckyCount').value}人）はランダムに決まります。よろしいですか？`)) return;
   try { await adm('/api/admin/start', { bingoAt: +$('#atDraw').value, unluckyCount: +$('#unluckyCount').value }); } catch (e) { alert(e.message); }
   poll();
 };
