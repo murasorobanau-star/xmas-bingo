@@ -1,6 +1,14 @@
 'use strict';
 const { letterOf } = BingoCore;
-let pw = sessionStorage.getItem('bingo_admin') || '';
+// 入力不要のリンク：/admin#key=管理パスワード（# の後ろはサーバーに送られない。読み取ったらアドレスバーから消す）
+{
+  const k = new URLSearchParams(location.hash.slice(1)).get('key');
+  if (k) {
+    try { sessionStorage.setItem('bingo_admin', k); localStorage.setItem('bingo_admin', k); } catch {}
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+}
+let pw = sessionStorage.getItem('bingo_admin') || (() => { try { return localStorage.getItem('bingo_admin'); } catch { return null; } })() || '';
 let state = null, revealBusyUntil = 0, busyUntil = 0, listKey = '';
 const show = (id, on) => $(id).classList.toggle('hidden', !on);
 const adm = (path, body) => api(path, { method: body ? 'POST' : 'GET', body, admin: pw });
@@ -75,7 +83,7 @@ addEventListener('keydown', (e) => {
 });
 $('#resetBtn').onclick = async () => { if (confirm('ゲームを最初からやり直します（参加者は残ります）。よろしいですか？')) { await adm('/api/admin/reset', {}); poll(); } };
 $('#hardBtn').onclick = async () => { if (confirm('参加者も含めて全部消します。本当によろしいですか？') && confirm('本当に？ 元に戻せません')) { await adm('/api/admin/reset', { hard: true }); poll(); } };
-$('#loginBtn').onclick = () => { pw = $('#pw').value; sessionStorage.setItem('bingo_admin', pw); $('#loginErr').textContent = ''; poll(); };
+$('#loginBtn').onclick = () => { pw = $('#pw').value; sessionStorage.setItem('bingo_admin', pw); try { localStorage.setItem('bingo_admin', pw); } catch {} $('#loginErr').textContent = ''; poll(); };
 $('#pw').addEventListener('keydown', (e) => e.key === 'Enter' && $('#loginBtn').click());
 
 // ボタンの表示 (クールダウン中は待ち時間を表示)
