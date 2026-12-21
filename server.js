@@ -231,7 +231,10 @@ function readBody(req) {
     });
   });
 }
+// 管理画面はパスワードなしで開ける（運営の希望）。もう一度パスワードを必要にするときは、環境変数 ADMIN_LOCK=1 を設定する
+const ADMIN_OPEN = process.env.ADMIN_LOCK !== '1';
 function isAdmin(req) {
+  if (ADMIN_OPEN) return true;
   const h = (s) => crypto.createHash('sha256').update(String(s)).digest();
   return crypto.timingSafeEqual(h(req.headers['x-admin'] || ''), h(ADMIN_PASSWORD));
 }
