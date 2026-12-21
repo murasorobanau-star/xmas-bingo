@@ -55,15 +55,6 @@ function resetLines(sel) {
   document.querySelectorAll(`${sel} .line, ${sel} .rays, #trophy, #winnerNames`).forEach((e) => e.classList.remove('show', 'on'));
 }
 
-// 指定の回で全員が一斉にBINGO (人数は出さない)
-async function bingoShow() {
-  const my = ++token;
-  show('#sovBingo', true);
-  Sfx.bingo(); FX.palette('party'); FX.cannons(160); FX.fireworkShow(8000, 250);
-  await sleep(9000);
-  if (my === token) show('#sovBingo', false);
-}
-
 // 発表1: 「実は、BINGOになっていない人が勝者」
 async function twistShow(instant) {
   const my = ++token;
@@ -116,7 +107,7 @@ connect({
     $('#sCount').textContent = s.count;
     show('#lobby', s.phase === 'lobby');
     if (!rolling) { drawn = s.drawn.slice(); renderBoard(); setBall(drawn[drawn.length - 1]); }
-    if (s.phase === 'finished') $('#label').textContent = 'BINGO! — Game over';
+    if (s.phase === 'finished') $('#label').textContent = 'Game over';
     if (s.phase === 'lobby') {
       token++; revealShown = 0;
       ['#sovBingo', '#sovTwist', '#sovWinner'].forEach((id) => show(id, false));
@@ -135,7 +126,7 @@ connect({
     $('#label').textContent = `Draw #${d.order}`;
     renderBoard(d.n);
     Sfx.reveal();
-    if (d.final) setTimeout(bingoShow, 1800);
+    // 最後の抽選で全員がそろっても、スクリーンには何も出さない（逆ビンゴだと気づかれないように）
   },
   reveal(r) { showReveal(r.stage, r.winnerNames, false); },
   hardreset() { location.reload(); },
