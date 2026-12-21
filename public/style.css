@@ -41,7 +41,7 @@ button.gold{background:var(--gold);color:#4a2d00}
 .ov-bingo .big{font-size:24vw;color:#fff;animation:pulse .7s infinite alternate}
 .ov-dark{background:radial-gradient(circle at 50% 40%,#2a1c06,#000 75%)}
 .twist{font-size:11vw;font-weight:900;line-height:1.15;margin-top:22px;animation:slam .7s cubic-bezier(.2,1.6,.3,1)}
-.gold{background:linear-gradient(180deg,#fff7c9 0%,#ffd54a 45%,#c98a00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 16px rgba(255,200,60,.7))}
+.gold{background:linear-gradient(180deg,#fffbe0 0%,#ffe27a 50%,#ffc21a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #3a2500) drop-shadow(0 0 14px rgba(255,200,60,.6))}
 .gold u{text-decoration-color:#ffd54a}
 @keyframes slam{0%{transform:scale(3);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:scale(1)}}
 @keyframes flash{to{filter:brightness(1.4)}}

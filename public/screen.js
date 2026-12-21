@@ -108,6 +108,7 @@ connect({
     show('#lobby', s.phase === 'lobby');
     if (!rolling) { drawn = s.drawn.slice(); renderBoard(); setBall(drawn[drawn.length - 1]); }
     if (s.phase === 'finished') $('#label').textContent = 'Game over';
+    else if (s.phase !== 'lobby' && !rolling && s.drawn.length) $('#label').textContent = `Draw #${s.drawn.length}`;
     if (s.phase === 'lobby') {
       token++; revealShown = 0;
       ['#sovBingo', '#sovTwist', '#sovWinner'].forEach((id) => show(id, false));

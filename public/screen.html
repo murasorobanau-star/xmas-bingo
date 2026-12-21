@@ -15,8 +15,9 @@ html,body{height:100%;overflow:hidden;background:#04160f}
 #main{display:flex;height:850px;padding:0 60px;gap:50px;align-items:center}
 #left{width:640px;text-align:center}
 #bigBall{width:560px;height:560px;border-radius:50%;margin:0 auto;display:grid;place-items:center;color:#222;font-weight:900;background:radial-gradient(circle at 35% 30%,#fff,#e6e6e6 45%,#9a9a9a);box-shadow:0 20px 60px #000a,inset 0 -20px 50px #0003;line-height:.85}
-#bigBall small{display:block;font-size:150px}
-#bigBall b{font-size:300px}
+#bigBall span{display:flex;flex-direction:column;align-items:center;line-height:1}
+#bigBall small{display:block;font-size:110px;line-height:1;margin-bottom:10px}
+#bigBall b{display:block;font-size:270px;line-height:.95;letter-spacing:-.02em}
 #bigBall.pop{animation:ballpop .7s cubic-bezier(.2,1.8,.4,1)}
 #bigBall.rolling{filter:blur(1.5px)}
 @keyframes ballpop{0%{transform:scale(.3)}100%{transform:scale(1)}}
@@ -53,7 +54,7 @@ html,body{height:100%;overflow:hidden;background:#04160f}
 .l2{font-size:76px;margin-top:40px;color:#e9e2cf}
 .l3{font-size:150px;margin-top:50px;line-height:1.1}
 .l3.show{animation:slam .7s cubic-bezier(.2,1.6,.3,1)}
-.gold{background:linear-gradient(180deg,#fff7c9 0%,#ffd54a 45%,#c98a00 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 28px rgba(255,200,60,.75))}
+.gold{background:linear-gradient(180deg,#fffbe0 0%,#ffe27a 50%,#ffc21a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 4px 0 #3a2500) drop-shadow(0 0 24px rgba(255,200,60,.6))}
 .gold u{text-decoration-thickness:10px;text-underline-offset:14px;text-decoration-color:#ffd54a}
 @keyframes slam{0%{transform:scale(3.2);opacity:0}60%{transform:scale(.94);opacity:1}100%{transform:scale(1)}}
 #trophy{font-size:210px;line-height:1;margin-top:20px;opacity:0;transform:scale(.2) rotate(-25deg);transition:all .8s cubic-bezier(.2,1.7,.3,1)}
@@ -88,7 +89,7 @@ html,body{height:100%;overflow:hidden;background:#04160f}
   <div id="lobby">
     <div>
       <div class="t">MERRY CHRISTMAS</div>
-      <div style="font-size:44px;font-weight:800;margin-top:20px">Scan to join 📱</div>
+      <div style="font-size:60px;font-weight:800;margin-top:20px;text-shadow:0 3px 14px #000">Scan to join 📱</div>
       <div id="qr"></div>
       <div id="url"></div>
       <div id="cnt"><span id="lcount">0</span> players joined</div>
